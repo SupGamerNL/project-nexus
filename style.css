@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+body{margin:0;background:#17171a;color:#d8cdb4;font:13px Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:8px 16px;background:#1f2326;border-bottom:3px double #b8452d}
+h1{margin:0;font:normal 22px Impact,'Arial Black',sans-serif;letter-spacing:4px;color:#b8452d}
+#board{padding:6px 14px}.side{text-align:center}
+.info{margin:5px;color:#7fa8a0}
+.zones,.hand{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.slot{width:118px;height:158px;border:1px dashed #3f7f76;border-radius:4px}
+.card{position:relative;width:116px;height:156px;border:2px solid #3f7f76;border-radius:4px;background:#1f2a28;padding:5px;overflow:hidden;font-size:10px;text-align:left}
+.card.E{border-color:#b8452d;background:#2a1f1d}
+.card b{display:block;margin-left:22px;font-size:11px;min-height:26px}
+.co{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#e0a43a;color:#17171a;text-align:center;line-height:20px;font-style:normal;font-weight:bold}
+.card small{color:#8fb5ad;display:block}.card p{margin:4px 0}
+.card em{position:absolute;bottom:3px;left:5px;font-style:normal;color:#a89f88}
+.card u{position:absolute;bottom:1px;right:6px;font:22px Impact,sans-serif;color:#e0a43a;text-decoration:none}
+.tap{transform:rotate(12deg);opacity:.6}.sick .card{filter:saturate(.3)}
+.ok .card{box-shadow:0 0 9px #e0a43a;cursor:pointer}
+#gauge{display:flex;justify-content:center;align-items:center;gap:2px;margin:8px}
+#gauge span{width:26px;padding:4px 0;text-align:center;background:#2a2d30}
+#gauge .a{background:#4a2a24}#gauge .y{background:#24413d}
+#gauge .on{background:#e0a43a;color:#17171a;font-weight:bold}
+#gauge i{font-style:normal;padding:0 8px;color:#a89f88}
+#bar{text-align:center;margin:6px}
+button{background:#24413d;color:#d8cdb4;border:1px solid #3f7f76;padding:7px 12px;margin:3px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:#3f7f76;outline:2px solid #e0a43a}
+#ask{position:fixed;left:25%;right:25%;top:35%;background:#17171af0;border:2px solid #b8452d;padding:16px;text-align:center}
+#log{max-height:84px;overflow:auto;padding:0 16px;color:#7fa8a0;font:11px Georgia,serif;white-space:pre-wrap}
