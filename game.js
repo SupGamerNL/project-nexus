@@ -13,7 +13,7 @@ const isBlk=z=>z&&!z.tap&&(z.c.k||[]).includes('blk');
 
 const win=(p,why)=>{S.over=(p?'AI wins':'You win')+` (${why})!`;log(S.over)};
 const hurt=(p,n)=>{S.life[p]-=n;if(S.life[p]<=0)win(1-p,'life points')};
-const draw=(p,n=1)=>{for(let i=0;i<n&&!S.over;i++){const c=S.deck[p].pop();if(!c)return win(1-p,'deck out');S.hand[p].push(c)}};
+const draw=(p,n=1)=>{for(let i=0;i<n&&!S.over;i++){const c=S.deck[p].pop();if(!c)return win(1-p,'deck out');S.hand[p].push(c);if(!p)S.fresh.push(c.id)}};
 const burn=(p,z)=>{const i=S.field[p].indexOf(z);if(i>=0){S.field[p][i]=null;S.inc[p].push(z.c);log(`${z.c.n} goes to the incinerator.`)}};
 const best=(p,max=99)=>S.field[p].filter(z=>z&&tl(z)<=max).sort((a,b)=>tl(b)-tl(a))[0];
 
@@ -76,8 +76,12 @@ const side=p=>`<div class="half"><div class="stat"><b>${S.life[p]}</b><span>Life
 function render(){
  const ok=c=>S.turn==0&&S.ph=='main'&&!S.over&&c.c<=pw(0)+9&&(c.t=='E'||S.field[0].includes(null));
  $('p1').innerHTML=side(1);
- $('p0').innerHTML=side(0)+`<div class="hand">${group(S.hand[0]).map(g=>`<div data-h=${g.i} class="stk ${stk(g.n)} ${ok(g.c)?'ok':''}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')}</div>`;
+ $('p0').innerHTML=side(0)+`<div class="hand">${group(S.hand[0]).map(g=>`<div data-h=${g.i} class="stk ${stk(g.n)} ${ok(g.c)?'ok':''} ${S.fresh.includes(g.c.id)?'drawn':''}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')}</div>`;
  $('gauge').innerHTML='<i>AI</i>'+Array.from({length:19},(_,i)=>{const v=i-9;return `<span class="${v==S.g?'on':v<0?'a':v>0?'y':''}">${Math.abs(v)}</span>`}).join('')+'<i>You</i>';
+ const dk=document.querySelector('[data-pile="d0"] .card');
+ if(dk&&S.fresh.length){const f=dk.getBoundingClientRect();document.querySelectorAll('.hand .drawn').forEach((el,i)=>{const r=el.getBoundingClientRect();
+  el.animate([{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(.7)`,opacity:.2},{transform:'none',opacity:1}],{duration:480,delay:i*90,easing:'ease-out',fill:'backwards'})})}
+ S.fresh=[];
  $('phase').textContent=S.over||`${S.turn?'AI turn':'Your turn'} · ${S.ph} phase`}
 
 function view(k){const p=+k[1],d=k[0]=='d';
@@ -115,8 +119,8 @@ async function init(){
   const cs=d.cards.map((c,i)=>({...c,id:d.set+'-'+String(i+1).padStart(3,'0')}));
   // placeholder 50-card deck: 2 copies of each card + 1 extra of the first two (max 4 per setcode)
   const mk=()=>{const a=[];cs.forEach((c,i)=>{a.push(c,c);if(i<2)a.push(c)});return shuffle(a)};
-  S={deck:[mk(),mk()],hand:[[],[]],field:[[null,null,null,null],[null,null,null,null]],inc:[[],[]],life:[6,6],g:0,turn:0,ph:'main',over:0};
-  S.hand.forEach((h,i)=>{for(let k=0;k<4;k++)h.push(S.deck[i].pop())});
+  S={deck:[mk(),mk()],hand:[[],[]],field:[[null,null,null,null],[null,null,null,null]],inc:[[],[]],life:[6,6],g:0,turn:0,ph:'main',over:0,fresh:[]};
+  S.hand.forEach((h,i)=>{for(let k=0;k<4;k++)h.push(S.deck[i].pop())});S.fresh=S.hand[0].map(c=>c.id);
   $('log').textContent='';startTurn(0)}
  catch{S={};$('log').textContent='Could not load cards.json. Open the game through GitHub Pages or a local server, not by double-clicking index.html.'}}
 init();

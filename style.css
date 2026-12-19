@@ -37,7 +37,7 @@ button:hover,button:focus-visible{background:#3f7f76;outline:2px solid #e0a43a}
 .back .in{display:grid;place-items:center;font:12cqw Impact,sans-serif;letter-spacing:2cqw;color:#b8452d;background:repeating-linear-gradient(45deg,#1f2326,#1f2326 2cqw,#242a2d 2cqw,#242a2d 4cqw)}
 .tap .card{transform:rotate(9deg);opacity:.6}.sick .card{filter:saturate(.25)}
 .can .card,.ok .card{box-shadow:0 0 10px 2px #e0a43a;cursor:pointer}
-.hand{display:flex;justify-content:center;margin-top:18px;height:calc(var(--w)*1.1);padding:0 10px}
+.hand{display:flex;justify-content:center;margin:18px auto 0;height:calc(var(--w)*1.1);width:calc(var(--w)*7.02);padding:0 calc(var(--w)*1.05) 0 calc(var(--w)*1.25)}
 .hand>div{position:relative;flex:1 1 0;min-width:0;max-width:calc(var(--hw) + 8px);transition:transform .12s}
 .hand>div:last-child{flex:0 0 var(--hw)}
 .hand .card{--w:var(--hw);border-radius:6px;box-shadow:var(--stk,0 0 #0000),-7px 0 12px #000c}
