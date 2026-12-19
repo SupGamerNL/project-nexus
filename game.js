@@ -8,7 +8,7 @@ const log=m=>{$('log').textContent=(m+'\n'+$('log').textContent).slice(0,900)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const FX={draw:n=>`Draw ${n}.`,dmg:n=>`Deal ${n} damage.`,heal:n=>`Gain ${n} life.`,mill:n=>`Opponent mills ${n}.`,
  kill:n=>`Incinerate an enemy Specimen, TL ${n} or less.`,buff:n=>`Your strongest Specimen gets +${n} TL this turn.`,grid:n=>`Gain ${n} power.`};
-const txt=c=>c.x||[(c.k||[]).includes('blk')?'Block.':'',...(c.f||[]).map(([a,n])=>FX[a](n))].join(' ');
+const txt=c=>c.x||[(c.k||[]).includes('blk')?'Block.':'',...(c.f||[]).map(([a,n])=>FX[a](n))].join(' ').trim()||c.fl||'';
 const isBlk=z=>z&&!z.tap&&(z.c.k||[]).includes('blk');
 
 const win=(p,why)=>{S.over=(p?'AI wins':'You win')+` (${why})!`;log(S.over)};
@@ -17,20 +17,20 @@ const draw=(p,n=1)=>{for(let i=0;i<n&&!S.over;i++){const c=S.deck[p].pop();if(!c
 const burn=(p,z)=>{const i=S.field[p].indexOf(z);if(i>=0){S.field[p][i]=null;S.inc[p].push(z.c);log(`${z.c.n} goes to the incinerator.`)}};
 const best=(p,max=99)=>S.field[p].filter(z=>z&&tl(z)<=max).sort((a,b)=>tl(b)-tl(a))[0];
 
-function fx(p,c){const o=1-p;for(const[a,n]of c.f||[]){
+function fx(p,c,tg){const o=1-p;for(const[a,n]of c.f||[]){
  if(a=='draw')draw(p,n);
  if(a=='dmg')hurt(o,n);
  if(a=='heal')S.life[p]+=n;
  if(a=='mill')for(let i=0;i<n;i++){const m=S.deck[o].pop();if(m)S.inc[o].push(m)}
  if(a=='grid')S.g=Math.max(-9,Math.min(9,S.g+(p?-n:n)));
- if(a=='kill'){const z=best(o,n);if(z)burn(o,z)}
- if(a=='buff'){const z=best(p);if(z)z.m+=n}}}
+ if(a=='kill'){const z=tg&&S.field[o].includes(tg)?tg:best(o,n);if(z)burn(o,z)}
+ if(a=='buff'){const z=tg&&S.field[p].includes(tg)?tg:best(p);if(z)z.m+=n}}}
 
-function play(p,i){const c=S.hand[p][i],z=S.field[p].indexOf(null);
+function play(p,i,tg){const c=S.hand[p][i],z=S.field[p].indexOf(null);
  if(S.over||c.c>pw(p)+9||(c.t=='S'&&z<0))return;
  S.hand[p].splice(i,1);S.g+=(p?1:-1)*c.c;log(`${p?'AI':'You'} play ${c.n}.`);
  if(c.t=='S')S.field[p][z]={c,tap:false,sick:true,m:0};else S.inc[p].push(c);
- fx(p,c);
+ fx(p,c,tg);
  if(!S.over&&pw(p)<0)endTurn(true)} // power crossed to the other side: turn ends
 
 function endTurn(forced){if(S.over)return;const p=S.turn;
@@ -43,11 +43,12 @@ async function startTurn(p){S.turn=p;S.ph='draw';draw(p);
  S.ph='main';log(`— ${p?'AI':'Your'} turn —`);render();
  if(p){await sleep(700);ai()}}
 
+const choose=(t,list,no='Cancel')=>new Promise(r=>{const q=$('ask');q.hidden=false;q.innerHTML=`<p>${t}</p>`;
+ const add=(x,v)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{q.hidden=true;r(v)};q.append(b)};
+ list.forEach(z=>add(`${z.c.n} (TL ${tl(z)})`,z));add(no,null)});
 const pickBlock=(o,a)=>{const bl=S.field[o].filter(isBlk);if(!bl.length)return null;
  if(o)return bl.filter(z=>tl(z)>=tl(a)).sort((x,y)=>tl(x)-tl(y))[0]||(S.life[1]<=2?bl[0]:null);
- return new Promise(r=>{const q=$('ask');q.hidden=false;q.innerHTML=`<p>${a.c.n} (TL ${tl(a)}) attacks! Block?</p>`;
-  const add=(t,v)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{q.hidden=true;r(v)};q.append(b)};
-  bl.forEach(z=>add(`${z.c.n} (TL ${tl(z)})`,z));add('No block',null)})};
+ return choose(`${a.c.n} (TL ${tl(a)}) attacks! Block?`,bl,'No block')};
 
 async function attack(p,a){const o=1-p;a.tap=true;log(`${a.c.n} attacks!`);render();
  const d=await pickBlock(o,a);
@@ -64,25 +65,43 @@ async function ai(){
   if(S.field[0].filter(isBlk).every(x=>tl(x)<=tl(z))){await attack(1,z);await sleep(700)}}
  if(!S.over&&S.turn==1)endTurn()}
 
-const card=(c,t)=>`<div class="card ${c.t}"><i class="co">${c.c}</i><b>${c.n}</b><small>${c.t=='S'?`Specimen · ${c.b} / ${c.p}`:'Experiment'}</small><p>${txt(c)}</p><em>${SH[c.r]||'?'} ${c.id}</em>${c.t=='S'?`<u>${t}</u>`:''}</div>`;
+let manual=true;
+const card=(c,t)=>{const sp=c.t=='S',[bf,age]=(c.b||'').split(' · ');
+ return `<div class="card ${c.t}"><div class="in"><div class="nm"><span>${c.n}${c.al?' / '+c.al:''}</span><i class="co">${c.c}</i></div><div class="art">${c.a?`<img src="${c.a}" alt="">`:'Card Art'}<b class="rar">${SH[c.r]||'?'}</b></div><div class="st">${sp?`<span class="tl">${t} TL</span><span class="bio">${bf} / ${age||'—'} + ${c.p}</span>`:'<span class="bio">Experiment</span>'}</div><div class="tx"><p>${txt(c)}</p></div><div class="ft"><span>${c.id}</span><span>${c.by||''}</span></div></div></div>`};
+const piles=p=>{const i=S.inc[p],top=i[i.length-1];
+ return `<div class="piles"><div class="pile" data-pile="d${p}"><div class="card back"><div class="in">NEXUS</div></div><small>Deck ${S.deck[p].length}</small></div><div class="pile" data-pile="i${p}">${top?card(top,top.l):'<div class="slot"></div>'}<small>Incinerator ${i.length}</small></div></div>`};
+const side=p=>`<div class="info">Life <b>${S.life[p]}</b> · Hand ${S.hand[p].length}</div><div class="half"><div class="zones">${S.field[p].map((z,i)=>`<div class="slot ${z&&z.tap?'tap':''} ${z&&z.sick?'sick':''} ${!p&&z&&!z.tap&&!z.sick&&S.ph=='survive'&&!S.turn&&!S.over?'can':''}" ${p?'':`data-z=${i}`}>${z?card(z.c,tl(z)):''}</div>`).join('')}</div>${piles(p)}</div>`;
 function render(){
- const side=p=>`<div class="info">Life ${S.life[p]} · Deck ${S.deck[p].length} · Hand ${S.hand[p].length} · Incinerator ${S.inc[p].length}</div>
- <div class="zones">${S.field[p].map((z,i)=>`<div class="slot ${z&&z.tap?'tap':''} ${z&&z.sick?'sick':''}" ${p?'':`data-z=${i}`}>${z?card(z.c,tl(z)):''}</div>`).join('')}</div>`;
  const ok=c=>S.turn==0&&S.ph=='main'&&!S.over&&c.c<=pw(0)+9&&(c.t=='E'||S.field[0].includes(null));
  $('p1').innerHTML=side(1);
  $('p0').innerHTML=side(0)+`<div class="hand">${S.hand[0].map((c,i)=>`<div data-h=${i} class="${ok(c)?'ok':''}">${card(c,c.l)}</div>`).join('')}</div>`;
  $('gauge').innerHTML='<i>AI</i>'+Array.from({length:19},(_,i)=>{const v=i-9;return `<span class="${v==S.g?'on':v<0?'a':v>0?'y':''}">${Math.abs(v)}</span>`}).join('')+'<i>You</i>';
- $('phase').textContent=S.over||`${S.turn?'AI turn':'Your turn'} · ${S.ph}`}
+ $('phase').textContent=S.over||`${S.turn?'AI turn':'Your turn'} · ${S.ph} phase`}
 
-$('board').onclick=async e=>{if(S.over||S.turn||S.busy)return;
+function view(k){const p=+k[1],d=k[0]=='d';
+ if(d&&p)return; // the AI's deck stays hidden
+ const l=d?[...S.deck[0]].sort((a,b)=>a.n.localeCompare(b.n)):[...S.inc[p]].reverse(),v=$('view');
+ v.hidden=false;v.innerHTML=`<h2>${p?"AI's":'Your'} ${d?'deck (sorted A–Z)':'incinerator (newest first)'} · ${l.length} cards · click to close</h2><div class="grid">${l.map(c=>card(c,c.l)).join('')||'<p>Empty.</p>'}</div>`}
+$('view').onclick=()=>$('view').hidden=true;
+document.onmouseover=e=>{const c=e.target.closest('.card');if(c&&!c.classList.contains('back')&&!c.closest('#zoom'))$('zoom').innerHTML=c.outerHTML};
+
+async function humanPlay(i){const c=S.hand[0][i];let tg;
+ if(manual){const[a,n]=(c.f||[]).find(([a])=>a=='kill'||a=='buff')||[];
+  if(a){const o=a=='kill'?S.field[1].filter(z=>z&&tl(z)<=n):S.field[0].filter(Boolean);
+   if(o.length){tg=await choose(`Choose a target for ${c.n}`,o);if(!tg)return}}}
+ play(0,i,tg)}
+
+$('board').onclick=async e=>{const pl=e.target.closest('[data-pile]');if(pl)return view(pl.dataset.pile);
+ if(S.over||S.turn||S.busy)return;
  const h=e.target.closest('[data-h]'),z=e.target.closest('[data-z]');
- if(h&&S.ph=='main'){play(0,+h.dataset.h);render()}
+ if(h&&h.classList.contains('ok')&&S.ph=='main'){S.busy=1;await humanPlay(+h.dataset.h);S.busy=0;render()}
  if(z&&S.ph=='survive'){const f=S.field[0][+z.dataset.z];
   if(f&&!f.tap&&!f.sick){S.busy=1;await attack(0,f);S.busy=0}}};
 const mine=()=>!S.turn&&!S.over&&!S.busy;
 $('bSurv').onclick=()=>{if(mine()){S.ph='survive';render()}};
 $('bMain').onclick=()=>{if(mine()){S.ph='main';render()}};
 $('bEnd').onclick=()=>{if(mine())endTurn()};
+$('bMan').onclick=()=>{manual=!manual;$('bMan').textContent='Manual targeting: '+(manual?'On':'Off')};
 $('bNew').onclick=()=>init();
 
 async function init(){

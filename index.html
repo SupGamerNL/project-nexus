@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project Nexus</title><link rel="stylesheet" href="style.css"></head><body>
 <header><h1>Project Nexus</h1><span id="phase"></span></header>
-<main id="board"><section id="p1" class="side"></section><div id="gauge"></div><section id="p0" class="side"></section></main>
-<div id="bar"><button id="bSurv">Survive</button><button id="bMain">Back to Main</button><button id="bEnd">End Turn</button><button id="bNew">New Game</button></div>
-<div id="ask" hidden></div><pre id="log"></pre>
+<div id="app">
+<aside><div id="zoom"></div>
+<div id="bar"><button id="bSurv">Survive (Battle)</button><button id="bMain">Back to Main</button><button id="bEnd">End Turn</button><button id="bMan">Manual targeting: On</button><button id="bNew">New Game</button></div>
+<pre id="log"></pre></aside>
+<main id="board"><section id="p1"></section><div id="gauge"></div><section id="p0"></section></main>
+</div>
+<div id="ask" hidden></div><div id="view" hidden></div>
 <script src="game.js"></script></body></html>
