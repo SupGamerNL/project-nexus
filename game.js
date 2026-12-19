@@ -37,11 +37,13 @@ function endTurn(forced){if(S.over)return;const p=S.turn;
  if(!forced&&pw(p)>=0)S.g=p?3:-3; // passing: opponent starts with 3 power
  S.field.forEach(a=>a.forEach(z=>z&&(z.m=0)));S.ph='end';startTurn(1-p)}
 
-async function startTurn(p){S.turn=p;S.ph='draw';draw(p);
- if(S.over)return render();
- S.field[p].forEach(z=>z&&(z.tap=false,z.sick=false)); // feed phase: untap
+async function startTurn(p){const st=S;S.turn=p;S.ph='draw';draw(p);render();
+ if(S.over)return;
+ await sleep(350);if(S!==st||S.over)return;
+ S.ph='feed';S.field[p].forEach(z=>z&&(z.tap=false,z.sick=false));render(); // feed: untap
+ await sleep(350);if(S!==st||S.over)return;
  S.ph='main';log(`— ${p?'AI':'Your'} turn —`);render();
- if(p){await sleep(700);ai()}}
+ if(p){await sleep(700);if(S===st)ai()}}
 
 const choose=(t,list,no='Cancel')=>new Promise(r=>{const q=$('ask');q.hidden=false;q.innerHTML=`<p>${t}</p>`;
  const add=(x,v)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{q.hidden=true;r(v)};q.append(b)};
@@ -60,6 +62,7 @@ async function ai(){
  for(let n=0;n<9&&!S.over&&S.turn==1;n++){
   const h=S.hand[1].map((c,i)=>({c,i})).filter(x=>x.c.c<=pw(1)&&(x.c.t=='E'||S.field[1].includes(null))).sort((a,b)=>b.c.c-a.c.c);
   if(!h.length)break;play(1,h[0].i);render();await sleep(600)}
+ if(S.over||S.turn!=1)return;S.ph='survive';render();await sleep(450);
  for(const z of [...S.field[1]]){if(S.over||S.turn!=1)return;
   if(!z||!S.field[1].includes(z)||z.tap||z.sick)continue;
   if(S.field[0].filter(isBlk).every(x=>tl(x)<=tl(z))){await attack(1,z);await sleep(700)}}
@@ -82,7 +85,11 @@ function render(){
  if(dk&&S.fresh.length){const f=dk.getBoundingClientRect();document.querySelectorAll('.hand .drawn').forEach((el,i)=>{const r=el.getBoundingClientRect();
   el.animate([{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(.7)`,opacity:.2},{transform:'none',opacity:1}],{duration:480,delay:i*90,easing:'ease-out',fill:'backwards'})})}
  S.fresh=[];
- $('phase').textContent=S.over||`${S.turn?'AI turn':'Your turn'} · ${S.ph} phase`}
+ $('phase').textContent=S.over||(S.turn?'AI turn':'Your turn');
+ const T=[['draw','Draw'],['feed','Feed'],['main','Main'],['survive','Survive'],['end','End']];
+ $('track').innerHTML=T.map(([k,n],i)=>`${i?`<i>${i==3?'⇄':'›'}</i>`:''}<span class="${k} ${k==S.ph?'on':''}">${n}</span>`).join('');
+ document.body.dataset.ph=S.ph;
+ $('bSurv').classList.toggle('on',S.ph=='survive'&&!S.turn);$('bMain').classList.toggle('on',S.ph=='main'&&!S.turn)}
 
 function view(k){const p=+k[1],d=k[0]=='d';
  if(d&&p)return; // the AI's deck stays hidden
