@@ -124,3 +124,30 @@ input,select{background:#0d1311;color:#cfe0da;border:2px solid #4b665e;border-ra
 .row button{padding:2px 9px;margin:0;font-size:15px}.row b{min-width:16px;text-align:center}
 .rr.STD{color:#eef3f1}.rr.RST{color:#6f9bc4}.rr.CIF{color:#e0a43a}.rr.RDT{color:#c4283c}
 #bmsg{color:#e0a43a;min-height:2.4em}
+
+/* ---- main menu / rules / options ---- */
+body.nolog #app{grid-template-columns:var(--aside) 1fr}
+body.nolog #logp{display:none}
+#menu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:auto;padding:16px;background:radial-gradient(ellipse at 50% 35%,#1b2622 0,#0d1311 80%)}
+#menu[hidden]{display:none}
+#menu::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 2px,transparent 2px 4px);pointer-events:none}
+.mw{position:relative;text-align:center;width:min(92vw,520px)}
+.logo{font:normal clamp(44px,8vw,92px) Impact,'Arial Black',sans-serif;letter-spacing:.1em;color:#cfe0da;line-height:1}
+.logo b{color:#e0a43a;font-weight:normal}
+.sub{letter-spacing:.4em;color:#6f8f84;margin:8px 0 0;font-size:14px}
+.haz{height:10px;margin:20px 0 26px;background:repeating-linear-gradient(135deg,#2a3a35 0 10px,#0d1311 10px 20px)}
+.mb{display:grid;gap:12px}
+.mb button{font-size:20px;padding:16px;letter-spacing:2px}
+button:disabled{opacity:.4;cursor:not-allowed}button:disabled:hover{background:#1c2a26;outline:0}
+.mb small{font-weight:normal;letter-spacing:0}
+.ver{color:#5d7d73;font-size:13px;margin-top:22px}
+#mnote{display:block;color:#e0a43a;margin-top:14px}
+.mp{position:relative;flex:none;width:min(94vw,900px);max-height:92vh}
+.mp .vh{cursor:default}
+.mp .x{cursor:pointer}
+.mtext{overflow:auto;padding:10px 26px 22px;line-height:1.55;font-size:16px}
+.mtext h3{color:#e0a43a;font:normal 21px Impact,'Arial Black',sans-serif;letter-spacing:2px;margin:20px 0 6px}
+.mtext ul{margin:4px 0 4px 22px;padding:0}.mtext p{margin:4px 0}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #25322d}
+.orow button{margin:0;padding:8px 14px;font-size:14px}.seg button{margin-left:6px}
+input[type=range]{width:min(40vw,240px);padding:0;accent-color:#e0a43a}
