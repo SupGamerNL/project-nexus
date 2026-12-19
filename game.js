@@ -20,7 +20,7 @@ const gain=(p,n)=>{S.g=Math.max(-9,Math.min(9,S.g+(p?-n:n)))};
 const log=m=>{$('log').textContent=(m+'\n'+$('log').textContent).slice(0,1300)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const txt=c=>c.x||`<i>${c.fl||''}</i>`;
-const fs=c=>{const n=(c.x||c.fl||'').length;return n>170?3.5:n>125?3.9:n>85?4.3:4.7};
+const fs=c=>{const n=(c.x||c.fl||'').length;return n>170?2.9:n>125?3.3:n>85?3.7:4.1};
 const ef=z=>z.c.e||{},own=z=>S.field[0].includes(z)?0:1,fld=p=>S.field[p].filter(Boolean),allS=()=>[...fld(0),...fld(1)];
 const has=(z,k)=>!z.fz&&(z.c.k||[]).includes(k),isBlk=z=>z&&!z.tap&&has(z,'blk');
 const cl=c=>`${c.n} (cost ${c.c})`,zl=z=>`${z.c.n} (TL ${tl(z)})`;
