@@ -238,18 +238,12 @@
 "c":6,
 "l":5,
 "r":"RDT",
-"x":"[On Play] Send all other Specimens with Power Cost 2 or less to the Incinerator. [Your Turn] This card gains +500 TL for each Experiment in your Incinerator.",
+"x":"[On Play] Send all other Specimens with Power Cost 2 or less to the Incinerator.",
 "e":{
 "play":[
 [
 "wipe",
 2
-]
-],
-"stat":[
-[
-"perExp",
-0.5
 ]
 ]
 }
@@ -306,7 +300,7 @@
 "c":4,
 "l":4,
 "r":"CIF",
-"x":"[Your Turn] All Canine Specimens you control gain +500 TL. [On Play] You may play 1 Child Canine Specimen from your Incinerator without paying its Power Cost.",
+"x":"[On Play] You may play 1 Child Canine Specimen from your Incinerator without paying its Power Cost.",
 "e":{
 "play":[
 [
@@ -315,13 +309,6 @@
 "s":"child",
 "b":"canine"
 }
-]
-],
-"stat":[
-[
-"lord",
-"canine",
-0.5
 ]
 ]
 }
@@ -336,16 +323,7 @@
 "p":"vector",
 "c":1,
 "l":1,
-"r":"STD",
-"x":"[On Play] Target opponent's Specimen loses 500 TL until the End Phase.",
-"e":{
-"play":[
-[
-"debuff",
-0.5
-]
-]
-}
+"r":"STD"
 },
 {
 "id":"ICDZ-020",
@@ -671,7 +649,7 @@
 "c":7,
 "l":6,
 "r":"RDT",
-"x":"[On Play] Both players send the top 4 cards of their decks to the Incinerator. [Your Turn] Your opponent cannot activate Experiments during the Survive Phase.",
+"x":"[On Play] Both players send the top 4 cards of their decks to the Incinerator.",
 "e":{
 "play":[
 [
@@ -697,7 +675,7 @@
 "e":{
 "btl":{
 "cost":1,
-"buff":1.5
+"buff":1
 }
 }
 },
@@ -748,7 +726,7 @@
 [
 "teamBuff",
 1,
-1.5,
+1,
 "amalgam"
 ]
 ]
@@ -881,7 +859,7 @@
 "play":[
 [
 "pathogen",
-1.5
+1
 ]
 ]
 }
