@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,m
 const SH={STD:'□',RST:'△'};
 // Power grid: S.g > 0 is YOUR side, S.g < 0 is the AI's side (range -9..9)
 const pw=p=>p?-S.g:S.g, tl=z=>z.c.l+z.m;
-const log=m=>{$('log').textContent=(m+'\n'+$('log').textContent).slice(0,900)};
+const log=m=>{$('log').textContent=(m+'\n'+$('log').textContent).slice(0,1300)};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const FX={draw:n=>`Draw ${n}.`,dmg:n=>`Deal ${n} damage.`,heal:n=>`Gain ${n} life.`,mill:n=>`Opponent mills ${n}.`,
  kill:n=>`Incinerate an enemy Specimen, TL ${n} or less.`,buff:n=>`Your strongest Specimen gets +${n} TL this turn.`,grid:n=>`Gain ${n} power.`};
@@ -66,26 +66,30 @@ async function ai(){
  if(!S.over&&S.turn==1)endTurn()}
 
 let manual=true;
+const group=a=>{const m=new Map();a.forEach((c,i)=>{const g=m.get(c.id);g?g.n++:m.set(c.id,{c,i,n:1})});return[...m.values()]};
+const stk=n=>n>2?'s3':n>1?'s2':'',qty=n=>n>1?`<b class="qty">×${n}</b>`:'';
 const card=(c,t)=>{const sp=c.t=='S',[bf,age]=(c.b||'').split(' · ');
  return `<div class="card ${c.t}"><div class="in"><div class="nm"><span>${c.n}${c.al?' / '+c.al:''}</span><i class="co">${c.c}</i></div><div class="art">${c.a?`<img src="${c.a}" alt="">`:'Card Art'}<b class="rar">${SH[c.r]||'?'}</b></div><div class="st">${sp?`<span class="tl">${t} TL</span><span class="bio">${bf} / ${age||'—'} + ${c.p}</span>`:'<span class="bio">Experiment</span>'}</div><div class="tx"><p>${txt(c)}</p></div><div class="ft"><span>${c.id}</span><span>${c.by||''}</span></div></div></div>`};
 const piles=p=>{const i=S.inc[p],top=i[i.length-1];
  return `<div class="piles"><div class="pile" data-pile="d${p}"><div class="card back"><div class="in">NEXUS</div></div><small>Deck ${S.deck[p].length}</small></div><div class="pile" data-pile="i${p}">${top?card(top,top.l):'<div class="slot"></div>'}<small>Incinerator ${i.length}</small></div></div>`};
-const side=p=>`<div class="info">Life <b>${S.life[p]}</b> · Hand ${S.hand[p].length}</div><div class="half"><div class="zones">${S.field[p].map((z,i)=>`<div class="slot ${z&&z.tap?'tap':''} ${z&&z.sick?'sick':''} ${!p&&z&&!z.tap&&!z.sick&&S.ph=='survive'&&!S.turn&&!S.over?'can':''}" ${p?'':`data-z=${i}`}>${z?card(z.c,tl(z)):''}</div>`).join('')}</div>${piles(p)}</div>`;
+const side=p=>`<div class="half"><div class="stat"><b>${S.life[p]}</b><span>Life</span><em>Hand ${S.hand[p].length}</em></div><div class="zones">${S.field[p].map((z,i)=>`<div class="slot ${z&&z.tap?'tap':''} ${z&&z.sick?'sick':''} ${!p&&z&&!z.tap&&!z.sick&&S.ph=='survive'&&!S.turn&&!S.over?'can':''}" ${p?'':`data-z=${i}`}>${z?card(z.c,tl(z)):''}</div>`).join('')}</div>${piles(p)}</div>`;
 function render(){
  const ok=c=>S.turn==0&&S.ph=='main'&&!S.over&&c.c<=pw(0)+9&&(c.t=='E'||S.field[0].includes(null));
  $('p1').innerHTML=side(1);
- $('p0').innerHTML=side(0)+`<div class="hand">${S.hand[0].map((c,i)=>`<div data-h=${i} class="${ok(c)?'ok':''}">${card(c,c.l)}</div>`).join('')}</div>`;
+ $('p0').innerHTML=side(0)+`<div class="hand">${group(S.hand[0]).map(g=>`<div data-h=${g.i} class="stk ${stk(g.n)} ${ok(g.c)?'ok':''}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')}</div>`;
  $('gauge').innerHTML='<i>AI</i>'+Array.from({length:19},(_,i)=>{const v=i-9;return `<span class="${v==S.g?'on':v<0?'a':v>0?'y':''}">${Math.abs(v)}</span>`}).join('')+'<i>You</i>';
  $('phase').textContent=S.over||`${S.turn?'AI turn':'Your turn'} · ${S.ph} phase`}
 
 function view(k){const p=+k[1],d=k[0]=='d';
  if(d&&p)return; // the AI's deck stays hidden
  const l=d?[...S.deck[0]].sort((a,b)=>a.n.localeCompare(b.n)):[...S.inc[p]].reverse(),v=$('view');
- v.hidden=false;v.innerHTML=`<div class="vp"><div class="vh"><div><h2>${p?"AI's":'Your'} ${d?'Deck':'Incinerator'}</h2><small>${d?'Sorted A–Z, draw order hidden':'Newest card first'} · click here or outside to close</small></div><span class="chip">${l.length} cards</span><span class="x">✕ Close</span></div><div class="grid">${l.map(c=>card(c,c.l)).join('')||'<p>Empty.</p>'}</div></div>`}
+ v.hidden=false;v.innerHTML=`<div class="vp"><div class="vh"><div><h2>${p?"AI's":'Your'} ${d?'Deck':'Incinerator'}</h2><small>${d?'Sorted A–Z, draw order hidden':'Newest card first'} · click here or outside to close</small></div><span class="chip">${l.length} cards</span><span class="x">✕ Close</span></div><div class="grid">${group(l).map(g=>`<div class="stk ${stk(g.n)}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')||'<p>Empty.</p>'}</div></div>`}
 const shut=()=>$('view').hidden=true;
 $('view').onclick=e=>{if(e.target.closest('.vh')||!e.target.closest('.vp'))shut()};
 document.onkeydown=e=>{if(e.key=='Escape')shut()};
-document.onmouseover=e=>{const c=e.target.closest('.card');if(c&&!c.classList.contains('back')&&!c.closest('#zoom'))$('zoom').innerHTML=c.outerHTML};
+let zt;
+document.onmouseover=e=>{const c=e.target.closest('.card');if(c&&!c.classList.contains('back')&&!c.closest('#zoom')){clearTimeout(zt);$('zoom').innerHTML=c.outerHTML}};
+document.onmouseout=e=>{const c=e.target.closest('.card');if(c&&!c.closest('#zoom')){clearTimeout(zt);zt=setTimeout(()=>$('zoom').innerHTML='',150)}};
 
 async function humanPlay(i){const c=S.hand[0][i];let tg;
  if(manual){const[a,n]=(c.f||[]).find(([a])=>a=='kill'||a=='buff')||[];
