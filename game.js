@@ -103,7 +103,8 @@ function view(k){const p=+k[1],d=k[0]=='d';
  if(d&&p)return; // the AI's deck stays hidden
  const l=d?[...S.deck[0]].sort((a,b)=>a.n.localeCompare(b.n)):[...S.inc[p]].reverse(),v=$('view');
  v.hidden=false;v.innerHTML=`<div class="vp"><div class="vh"><div><h2>${p?"AI's":'Your'} ${d?'Deck':'Incinerator'}</h2><small>${d?'Sorted A–Z, draw order hidden':'Newest card first'} · click here or outside to close</small></div><span class="chip">${l.length} cards</span><span class="x">✕ Close</span></div><div class="grid">${group(l).map(g=>`<div class="stk ${stk(g.n)}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')||'<p>Empty.</p>'}</div></div>`}
-const closeDeck=()=>{$('deck').hidden=true;if(fromMenu){fromMenu=0;menu()}};
+const hideDeck=()=>{$('deck').hidden=true;document.body.classList.remove('indeck')};
+const closeDeck=()=>{hideDeck();if(fromMenu){fromMenu=0;menu()}};
 const shut=()=>{$('view').hidden=true;closeDeck()};
 $('view').onclick=e=>{if(e.target.closest('.vh')||!e.target.closest('.vp'))shut()};
 document.onkeydown=e=>{if(e.key=='Escape')shut()};
@@ -132,7 +133,7 @@ $('bEnd').onclick=async()=>{if(!mine())return;
  if(O.confirm&&S.hand[0].some(c=>c.c<=pw(0)&&(c.t=='E'||S.field[0].includes(null)))){S.busy=1;const ok=await yesno('You can still play a card. End your turn anyway?');S.busy=0;if(!ok)return}
  endTurn()};
 $('bMan').onclick=()=>{O.manual=+!O.manual;saveO();applyO()};
-$('bMenu').onclick=()=>menu();
+$('bMenu').onclick=()=>{hideDeck();fromMenu=0;menu()};
 
 // ---------- deck storage + builder ----------
 const store={get:()=>{try{return JSON.parse(localStorage.getItem('nexus.decks'))||{}}catch{return{}}},set:o=>{try{localStorage.setItem('nexus.decks',JSON.stringify(o))}catch{}}};
@@ -156,7 +157,7 @@ function addCard(id,d){const n=(DECK[id]||0)+d;if(d>0&&(n>4||total(DECK)>=50))re
  if(n<=0)delete DECK[id];else DECK[id]=n;say('');refreshB()}
 function saveDeck(){const n=$('bname').value.trim()||'My Deck',o=store.get();o[n]={...DECK};store.set(o);setActive(n);$('bname').value=n;refreshB();
  say(valid(DECK)?`Saved “${n}”. It will be used in new games.`:`Saved “${n}” as a work in progress. It needs exactly 50 cards to be played.`)}
-function builder(){const v=$('deck');v.hidden=false;
+function builder(){const v=$('deck');v.hidden=false;document.body.classList.add('indeck');
  if(!built){DECK={...(store.get()[active()]||starter())};built=1}
  v.innerHTML=`<div class="vp"><div class="vh"><div><h2>Deck Builder</h2><small>Click a card to add · right-click to remove · max 4 per setcode · exactly 50 to play</small></div><span class="chip" id="bstat"></span><span class="x" id="bx">✕ Close</span></div>
  <div class="bb"><div class="bpool"><div class="bf"><input id="bq" placeholder="Search name, stage, bioform, phenotype…"><button data-f="">All</button><button data-f="S">Specimens</button><button data-f="E">Experiments</button></div><div class="grid" id="bpool"></div></div>
@@ -172,7 +173,7 @@ $('deck').onclick=e=>{const v=$('deck'),t=e.target;if(t===v||t.closest('#bx')){c
  else if(t.id=='bload'){const n=$('bsel').value;if(n){DECK={...store.get()[n]};setActive(n);$('bname').value=n;refreshB();say(`Loaded “${n}”.`)}}
  else if(t.id=='bdel'){const n=$('bsel').value,o=store.get();if(n){delete o[n];store.set(o);if(active()==n)setActive('');refreshB();say(`Deleted “${n}”.`)}}
  else if(t.id=='bclr'){DECK={};say('');refreshB()}
- else if(t.id=='bstart'){if(!valid(DECK))return say(`Needs exactly 50 cards, max 4 per setcode (now ${total(DECK)} / 50).`);saveDeck();v.hidden=true;init()}};
+ else if(t.id=='bstart'){if(!valid(DECK))return say(`Needs exactly 50 cards, max 4 per setcode (now ${total(DECK)} / 50).`);saveDeck();hideDeck();init()}};
 $('deck').oncontextmenu=e=>{const pc=e.target.closest('.pc');if(pc){e.preventDefault();addCard(pc.dataset.id,-1)}};
 $('deck').oninput=e=>{if(e.target.id=='bq'){bf.q=e.target.value.toLowerCase();drawPool()}};
 $('bDeck').onclick=()=>{fromMenu=0;builder()};
