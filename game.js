@@ -9,7 +9,10 @@ function sfx(f,d=.12,type='square',v=.12){if(!O.snd||!O.vol)return;
  try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(v*O.vol/100,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch{}}
 const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms*O.spd));
-const SH={STD:'□',RST:'△',CIF:'◇',RDT:'◆'};
+// rarity symbols are drawn as SVG shapes (same stroke, size and style), not text characters
+const sym=r=>{const p={STD:'<rect x="3" y="3" width="14" height="14"/>',RST:'<polygon points="10,2.5 18,17 2,17"/>',CIF:'<polygon points="10,2 18,10 10,18 2,10"/>',RDT:'<polygon points="10,2 18,10 10,18 2,10" fill="currentColor"/>'}[r];
+ return `<svg class="sy" viewBox="0 0 20 20" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter">${p}</svg>`};
+const SH={STD:sym('STD'),RST:sym('RST'),CIF:sym('CIF'),RDT:sym('RDT')};
 // Power grid: S.g > 0 is YOUR side, S.g < 0 is the AI's side (range -9..9)
 const pw=p=>p?-S.g:S.g, tl=z=>z.c.l+z.m;
 const log=m=>{$('log').textContent=(m+'\n'+$('log').textContent).slice(0,1300)};
@@ -197,7 +200,7 @@ const RULES=`<h3>Goal</h3><p>Reduce your opponent's Life from 6 to 0. You also l
 <h3>Card Types</h3><ul><li><b>Specimens</b> sit in one of your four cells. A Specimen cannot attack on the turn it is played (summoning sickness). Some have a Block ability and some have an effect when played.</li><li><b>Experiments</b> are played from your hand anywhere on your side, resolve their effect, then go to the incinerator.</li></ul>
 <h3>Combat</h3><p>Attack by clicking an untapped Specimen during the Survive phase. The attacker taps. The defender may block with an untapped Specimen that has Block. Compare Threat Levels (TL): the higher TL wins and the lower one goes to the incinerator, and if they are equal both go. An unblocked attack deals 1 damage to the opponent.</p>
 <h3>Reading a Card</h3><p>Top: name (and alias) and power cost. Under the art: rarity symbol. Middle row: TL and the type line, written as <i>Stage Bioform · Phenotype</i>. Below: effect or flavor text. Bottom: setcode and art credit.</p>
-<h3>Clearance Levels</h3><ul><li>□ white, STD: common</li><li>△ steel-blue, RST: uncommon</li><li>◇ amber, CIF: rare</li><li>◆ crimson, RDT: super rare</li></ul>
+<h3>Clearance Levels</h3><ul><li><span class="rr STD">${SH.STD}</span> white, STD: common</li><li><span class="rr RST">${SH.RST}</span> steel-blue, RST: uncommon</li><li><span class="rr CIF">${SH.CIF}</span> amber, CIF: rare</li><li><span class="rr RDT">${SH.RDT}</span> crimson, RDT: super rare</li></ul>
 <h3>Bioforms and Tags</h3><ul><li><b>Bioforms:</b> human, canine, galline, ursine, leporine, synthoid, amalgam.</li><li><b>Phenotypes:</b> infected, mutated, vector, cadaver, cyborg, robot, android, anomaly.</li><li><b>Stages:</b> child, teen, adult, unidentified.</li></ul>
 <h3>Effect Glossary</h3><ul><li><b>Draw N</b>: draw cards. <b>Deal N</b>: damage to the opponent. <b>Gain N life</b>.</li><li><b>Mill N</b>: the top N cards of the opponent's deck go to their incinerator.</li><li><b>Incinerate</b>: destroy an enemy Specimen with TL N or less.</li><li><b>+N TL</b>: boost one of your Specimens until end of turn. <b>Gain N power</b>: move the grid marker toward your side.</li></ul>
 <h3>Controls</h3><ul><li>Hover any card to preview it. Click a card in your hand to play it.</li><li>Press Survive, then click one of your Specimens to attack.</li><li>Click the deck or incinerator piles to view them.</li></ul>`;

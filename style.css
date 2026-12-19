@@ -156,3 +156,5 @@ input[type=range]{width:min(40vw,240px);padding:0;accent-color:#e0a43a}
 #deck{background:radial-gradient(ellipse at 50% 40%,#1b2622 0,#0d1311 80%)}
 body.indeck #bSurv,body.indeck #bMain,body.indeck #bEnd,body.indeck #bMan,body.indeck #bDeck{display:none}
 body.indeck #board,body.indeck #logp,body.indeck #track,body.indeck #phase{visibility:hidden}
+
+.sy{display:block}.rr .sy{display:inline-block;vertical-align:-.14em}
