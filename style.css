@@ -158,3 +158,5 @@ body.indeck #bSurv,body.indeck #bMain,body.indeck #bEnd,body.indeck #bMan,body.i
 body.indeck #board,body.indeck #logp,body.indeck #track,body.indeck #phase{visibility:hidden}
 
 .sy{display:block}.rr .sy{display:inline-block;vertical-align:-.14em}
+.frz .card{filter:hue-rotate(150deg) saturate(.6) brightness(.85)}
+.nm span{line-height:1.1}

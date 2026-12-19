@@ -1,26 +1,956 @@
-{"set":"ICDZ","cards":[
-{"n":"Lab Rabbit Alpha","t":"S","s":"child","b":"leporine","p":"mutated","c":1,"l":1,"r":"STD"},
-{"n":"Night Janitor","t":"S","s":"adult","b":"human","p":"infected","c":1,"l":1,"r":"STD","k":["blk"]},
-{"n":"Vent Crawler","t":"S","s":"adult","b":"amalgam","p":"mutated","c":2,"l":2,"r":"STD"},
-{"n":"Orderly 7","t":"S","s":"adult","b":"human","p":"cyborg","c":2,"l":2,"r":"STD","k":["blk"]},
-{"n":"Gene-Spliced Hound","t":"S","s":"adult","b":"canine","p":"mutated","c":3,"l":3,"r":"STD"},
-{"n":"Sample Collector","t":"S","s":"adult","b":"human","p":"vector","c":2,"l":1,"r":"STD","f":[["draw",1]]},
-{"n":"Mold Bloom","t":"S","s":"teen","b":"amalgam","p":"infected","c":2,"l":2,"r":"RST","f":[["mill",2]]},
-{"n":"Pale Warden","t":"S","s":"unidentified","b":"amalgam","p":"anomaly","c":4,"l":4,"r":"CIF","k":["blk"]},
-{"n":"Quarantine Drone","t":"S","s":"adult","b":"synthoid","p":"robot","c":3,"l":2,"r":"STD","k":["blk"]},
-{"n":"Hollow Technician","t":"S","s":"adult","b":"synthoid","p":"android","c":3,"l":2,"r":"RST","f":[["dmg",1]]},
-{"n":"Breach Stalker","t":"S","s":"unidentified","b":"ursine","p":"anomaly","c":5,"l":5,"r":"STD"},
-{"n":"Feral Subject","t":"S","s":"adult","b":"human","p":"mutated","c":4,"l":4,"r":"STD"},
-{"n":"Skin-Crawler Swarm","t":"S","s":"teen","b":"amalgam","p":"vector","c":4,"l":3,"r":"RST","f":[["dmg",1]]},
-{"n":"Overseer Unit","t":"S","s":"adult","b":"synthoid","p":"cyborg","c":6,"l":5,"r":"CIF","f":[["draw",1]]},
-{"n":"Subject Zero","t":"S","s":"unidentified","b":"amalgam","p":"anomaly","c":7,"l":7,"r":"RDT"},
-{"n":"Rooftop Screamer","t":"S","s":"teen","b":"galline","p":"mutated","c":3,"l":3,"r":"STD"},
-{"n":"Emergency Protocol","t":"E","c":2,"r":"STD","f":[["draw",2]]},
-{"n":"Containment Breach","t":"E","c":3,"r":"STD","f":[["kill",3]]},
-{"n":"Neural Overload","t":"E","c":3,"r":"RST","f":[["dmg",2]]},
-{"n":"Tissue Recycler","t":"E","c":2,"r":"STD","f":[["heal",2]]},
-{"n":"Adrenaline Serum","t":"E","c":1,"r":"STD","f":[["buff",2]]},
-{"n":"Data Purge","t":"E","c":2,"r":"STD","f":[["mill",4]]},
-{"n":"Total Lockdown","t":"E","c":6,"r":"CIF","f":[["kill",6]]},
-{"n":"Power Surge","t":"E","c":0,"r":"RST","f":[["grid",2]]}
-]}
+{
+"set":"ICDZ",
+"cards":[
+{
+"id":"ICDZ-001",
+"n":"Subject 04",
+"al":"Lab Rat",
+"t":"S",
+"s":"child",
+"b":"leporine",
+"p":"infected",
+"c":0,
+"l":1,
+"r":"STD",
+"fl":"Tagged in Wing B before the lockdown. Its eyes still track the ceiling cameras."
+},
+{
+"id":"ICDZ-002",
+"n":"Stray Hound",
+"al":"K-9 Unit",
+"t":"S",
+"s":"child",
+"b":"canine",
+"p":"cadaver",
+"c":1,
+"l":2,
+"r":"STD",
+"fl":"It stopped breathing three days ago, yet it still patrols the perimeter fence."
+},
+{
+"id":"ICDZ-003",
+"n":"Hatchery Chick",
+"al":"Batch 12",
+"t":"S",
+"s":"child",
+"b":"galline",
+"p":"mutated",
+"c":1,
+"l":1,
+"r":"STD",
+"fl":"The extra beak clicks in Morse code whenever the facility alarms sound."
+},
+{
+"id":"ICDZ-004",
+"n":"Maintenance Drone",
+"al":"MK-I",
+"t":"S",
+"s":"unidentified",
+"b":"synthoid",
+"p":"robot",
+"c":1,
+"l":2,
+"r":"STD",
+"fl":"Programmed to mop the corridors, even when the floors are no longer tiled."
+},
+{
+"id":"ICDZ-005",
+"n":"D-Class Orderly",
+"al":"Shift 3",
+"t":"S",
+"s":"adult",
+"b":"human",
+"p":"infected",
+"c":2,
+"l":3,
+"r":"STD",
+"fl":"He kept his keycard lanyard around his neck long after he forgot his own name."
+},
+{
+"id":"ICDZ-006",
+"n":"Cubicle Bear",
+"al":"Specimen U-2",
+"t":"S",
+"s":"teen",
+"b":"ursine",
+"p":"vector",
+"c":2,
+"l":3,
+"r":"STD",
+"fl":"Heavy footsteps echo through Sector 4; the reinforced glass is already spiderwebbed."
+},
+{
+"id":"ICDZ-007",
+"n":"Security Sentry",
+"al":"Unit 77",
+"t":"S",
+"s":"adult",
+"b":"synthoid",
+"p":"android",
+"c":3,
+"l":4,
+"r":"STD",
+"fl":"Its vocal synthesizer repeats \"Please remain in your cell\" in four dead languages."
+},
+{
+"id":"ICDZ-008",
+"n":"Feral Hare",
+"al":"Burrow-7",
+"t":"S",
+"s":"teen",
+"b":"leporine",
+"p":"mutated",
+"c":3,
+"l":3,
+"r":"STD",
+"fl":"Bred for rapid cell regeneration; now it chews through steel bulkheads."
+},
+{
+"id":"ICDZ-009",
+"n":"Containment Hulk",
+"al":"Apex-09",
+"t":"S",
+"s":"adult",
+"b":"ursine",
+"p":"cyborg",
+"c":4,
+"l":5,
+"r":"RST",
+"fl":"Hydraulic pistons replaced its shattered ribs. Nothing in Wing C can slow it down."
+},
+{
+"id":"ICDZ-010",
+"n":"Fused Mass",
+"al":"Sub-Basement",
+"t":"S",
+"s":"unidentified",
+"b":"amalgam",
+"p":"anomaly",
+"c":5,
+"l":6,
+"r":"RST",
+"fl":"A shifting silhouette of lab coats, bone, and copper wiring. Do not look directly at it."
+},
+{
+"id":"ICDZ-011",
+"n":"Patient Zero",
+"al":"The Whistleblower",
+"t":"S",
+"s":"adult",
+"b":"human",
+"p":"vector",
+"c":1,
+"l":1,
+"r":"CIF",
+"x":"[On Play] Look at the top 3 cards of your deck. Add 1 Infected or Vector card to your hand, and send the rest to the Incinerator.",
+"e":{
+"play":[
+[
+"dig",
+3,
+[
+"infected",
+"vector"
+]
+]
+]
+}
+},
+{
+"id":"ICDZ-012",
+"n":"Lab Technician",
+"al":"Dr. Vance",
+"t":"S",
+"s":"adult",
+"b":"human",
+"p":"cyborg",
+"c":2,
+"l":2,
+"r":"STD",
+"x":"[Feed Phase] Gain +1 Power Grid if you control another Synthoid or Cyborg Specimen.",
+"e":{
+"feed":[
+[
+"pwr",
+1,
+{
+"b":[
+"synthoid"
+],
+"p":[
+"cyborg"
+],
+"other":1
+}
+]
+]
+}
+},
+{
+"id":"ICDZ-013",
+"n":"Riot Guard",
+"al":"Sector 2",
+"t":"S",
+"s":"adult",
+"b":"human",
+"p":"cadaver",
+"c":3,
+"l":3,
+"r":"STD",
+"x":"[Blocker] When an opponent's Specimen attacks during the Survive Phase, you may redirect the attack to this Specimen.",
+"k":[
+"blk"
+]
+},
+{
+"id":"ICDZ-014",
+"n":"Quarantine Intern",
+"al":"Badge 404",
+"t":"S",
+"s":"teen",
+"b":"human",
+"p":"infected",
+"c":0,
+"l":0,
+"r":"STD",
+"x":"[On Incineration] Draw 1 card, then send 1 card from your hand to the Incinerator.",
+"e":{
+"incin":[
+[
+"draw",
+1
+],
+[
+"disc",
+1
+]
+]
+}
+},
+{
+"id":"ICDZ-015",
+"n":"Site Director",
+"al":"Redacted",
+"t":"S",
+"s":"adult",
+"b":"human",
+"p":"anomaly",
+"c":6,
+"l":5,
+"r":"RDT",
+"x":"[On Play] Send all other Specimens with Power Cost 2 or less to the Incinerator. [Your Turn] This card gains +500 TL for each Experiment in your Incinerator.",
+"e":{
+"play":[
+[
+"wipe",
+2
+]
+],
+"stat":[
+[
+"perExp",
+0.5
+]
+]
+}
+},
+{
+"id":"ICDZ-016",
+"n":"Tracking Mastiff",
+"al":"Unit K-4",
+"t":"S",
+"s":"adult",
+"b":"canine",
+"p":"cyborg",
+"c":2,
+"l":2,
+"r":"STD",
+"x":"[On Play] Reveal 1 face-down card in the opponent's zone or check the top card of your opponent's deck.",
+"e":{
+"play":[
+[
+"peek"
+]
+]
+}
+},
+{
+"id":"ICDZ-017",
+"n":"Rabid Shepherd",
+"al":"Kennel-9",
+"t":"S",
+"s":"teen",
+"b":"canine",
+"p":"infected",
+"c":2,
+"l":2,
+"r":"RST",
+"x":"[Survive Phase] When this Specimen attacks, it gains +1000 TL until the End Phase.",
+"e":{
+"atk":[
+[
+"buff",
+1
+]
+]
+}
+},
+{
+"id":"ICDZ-018",
+"n":"Blighted Wolf",
+"al":"Pack Alpha",
+"t":"S",
+"s":"adult",
+"b":"canine",
+"p":"mutated",
+"c":4,
+"l":4,
+"r":"CIF",
+"x":"[Your Turn] All Canine Specimens you control gain +500 TL. [On Play] You may play 1 Child Canine Specimen from your Incinerator without paying its Power Cost.",
+"e":{
+"play":[
+[
+"revive",
+{
+"s":"child",
+"b":"canine"
+}
+]
+],
+"stat":[
+[
+"lord",
+"canine",
+0.5
+]
+]
+}
+},
+{
+"id":"ICDZ-019",
+"n":"Coop Stalker",
+"al":"Specimen G-7",
+"t":"S",
+"s":"teen",
+"b":"galline",
+"p":"vector",
+"c":1,
+"l":1,
+"r":"STD",
+"x":"[On Play] Target opponent's Specimen loses 500 TL until the End Phase.",
+"e":{
+"play":[
+[
+"debuff",
+0.5
+]
+]
+}
+},
+{
+"id":"ICDZ-020",
+"n":"Brood Mother",
+"al":"Avian Wing",
+"t":"S",
+"s":"adult",
+"b":"galline",
+"p":"mutated",
+"c":4,
+"l":4,
+"r":"RST",
+"x":"[Main Phase - Once Per Turn] Pay 1 Power Grid: Play 1 Child Galline Specimen from your hand without paying its Power Cost.",
+"e":{
+"act":{
+"cost":1,
+"ops":[
+[
+"putHand",
+{
+"s":"child",
+"b":"galline"
+}
+]
+]
+}
+}
+},
+{
+"id":"ICDZ-021",
+"n":"Plague Rooster",
+"al":"Alarm Call",
+"t":"S",
+"s":"adult",
+"b":"galline",
+"p":"infected",
+"c":3,
+"l":3,
+"r":"CIF",
+"x":"[On Play] Both players send the top 2 cards of their decks to the Incinerator.",
+"e":{
+"play":[
+[
+"mill",
+2,
+"both"
+]
+]
+}
+},
+{
+"id":"ICDZ-022",
+"n":"Grizzly Enforcer",
+"al":"Cryo-Bay",
+"t":"S",
+"s":"adult",
+"b":"ursine",
+"p":"cadaver",
+"c":5,
+"l":5,
+"r":"RST",
+"x":"[Survive Phase] If this Specimen destroys an opponent's Specimen in battle, it cannot be destroyed by Experiment effects until your next Feed Phase.",
+"e":{
+"win":[
+[
+"prot"
+]
+]
+}
+},
+{
+"id":"ICDZ-023",
+"n":"Polar Subject",
+"al":"Cold Storage",
+"t":"S",
+"s":"child",
+"b":"ursine",
+"p":"mutated",
+"c":2,
+"l":2,
+"r":"STD",
+"x":"[Opponent's Turn] This Specimen gains +1000 TL while you have 3 or fewer Life Points.",
+"e":{
+"stat":[
+[
+"low",
+3,
+1
+]
+]
+}
+},
+{
+"id":"ICDZ-024",
+"n":"Armored Kodiak",
+"al":"Heavy-01",
+"t":"S",
+"s":"adult",
+"b":"ursine",
+"p":"cyborg",
+"c":6,
+"l":6,
+"r":"RDT",
+"x":"[Piercing] When this Specimen attacks a lower-TL Specimen and destroys it, deal 1 Life Point damage to the opponent.",
+"k":[
+"pierce"
+]
+},
+{
+"id":"ICDZ-025",
+"n":"Test Rabbit",
+"al":"Maze Runner",
+"t":"S",
+"s":"child",
+"b":"leporine",
+"p":"vector",
+"c":1,
+"l":1,
+"r":"STD",
+"x":"[On Play] Draw 1 card. If you control another Leporine Specimen, gain +1 Power Grid.",
+"e":{
+"play":[
+[
+"draw",
+1
+],
+[
+"pwr",
+1,
+{
+"b":[
+"leporine"
+],
+"other":1
+}
+]
+]
+}
+},
+{
+"id":"ICDZ-026",
+"n":"Twitching Jackrabbit",
+"al":"D-9",
+"t":"S",
+"s":"teen",
+"b":"leporine",
+"p":"anomaly",
+"c":2,
+"l":2,
+"r":"RST",
+"x":"[Main Phase] You may return this Specimen to your hand to give another Specimen +1000 TL until the End Phase.",
+"e":{
+"act":{
+"cost":0,
+"ops":[
+[
+"bounceSelf",
+1
+]
+]
+}
+}
+},
+{
+"id":"ICDZ-027",
+"n":"Mutant Hare",
+"al":"Breach-06",
+"t":"S",
+"s":"adult",
+"b":"leporine",
+"p":"mutated",
+"c":3,
+"l":3,
+"r":"RST",
+"x":"[Rush] This Specimen can attack on the turn it is played if you have an Experiment in your Incinerator.",
+"k":[
+"rush"
+]
+},
+{
+"id":"ICDZ-028",
+"n":"Surgical Automaton",
+"al":"Med-03",
+"t":"S",
+"s":"unidentified",
+"b":"synthoid",
+"p":"robot",
+"c":2,
+"l":2,
+"r":"STD",
+"x":"[On Play] Return 1 Specimen with Power Cost 2 or less from your Incinerator to your hand.",
+"e":{
+"play":[
+[
+"recur",
+2
+]
+]
+}
+},
+{
+"id":"ICDZ-029",
+"n":"Aegis Android",
+"al":"Protocol-9",
+"t":"S",
+"s":"adult",
+"b":"synthoid",
+"p":"android",
+"c":4,
+"l":4,
+"r":"CIF",
+"x":"[Blocker] [On Incineration] Gain +1 Power Grid on your next Feed Phase.",
+"k":[
+"blk"
+],
+"e":{
+"incin":[
+[
+"nf",
+1
+]
+]
+}
+},
+{
+"id":"ICDZ-030",
+"n":"Core Overseer",
+"al":"A.I. Node",
+"t":"S",
+"s":"unidentified",
+"b":"synthoid",
+"p":"android",
+"c":5,
+"l":4,
+"r":"CIF",
+"x":"[Feed Phase] Draw 1 extra card if you control 3 or more Synthoid Specimens.",
+"e":{
+"feed":[
+[
+"draw",
+1,
+{
+"b":[
+"synthoid"
+],
+"min":3
+}
+]
+]
+}
+},
+{
+"id":"ICDZ-031",
+"n":"Scrap Chimera",
+"al":"Trash Chute",
+"t":"S",
+"s":"unidentified",
+"b":"amalgam",
+"p":"cadaver",
+"c":3,
+"l":3,
+"r":"RST",
+"x":"[On Play] You may send 2 cards from your hand to the Incinerator; if you do, this Specimen gains +2000 TL until the End Phase.",
+"e":{
+"play":[
+[
+"pay2",
+2
+]
+]
+}
+},
+{
+"id":"ICDZ-032",
+"n":"Flesh Weaver",
+"al":"Sub-Level 5",
+"t":"S",
+"s":"unidentified",
+"b":"amalgam",
+"p":"infected",
+"c":4,
+"l":3,
+"r":"CIF",
+"x":"[On Play] Target Specimen in your Incinerator is placed under this card; this Specimen gains half of its TL (rounded down to nearest 500).",
+"e":{
+"play":[
+[
+"absorb"
+]
+]
+}
+},
+{
+"id":"ICDZ-033",
+"n":"Echoing Mass",
+"al":"Ward 11",
+"t":"S",
+"s":"child",
+"b":"amalgam",
+"p":"anomaly",
+"c":1,
+"l":1,
+"r":"RST",
+"x":"[On Incineration] Your opponent sends the top 2 cards of their deck to the Incinerator.",
+"e":{
+"incin":[
+[
+"mill",
+2,
+"opp"
+]
+]
+}
+},
+{
+"id":"ICDZ-034",
+"n":"The Whispering Choir",
+"al":"Null-00",
+"t":"S",
+"s":"unidentified",
+"b":"amalgam",
+"p":"anomaly",
+"c":7,
+"l":6,
+"r":"RDT",
+"x":"[On Play] Both players send the top 4 cards of their decks to the Incinerator. [Your Turn] Your opponent cannot activate Experiments during the Survive Phase.",
+"e":{
+"play":[
+[
+"mill",
+4,
+"both"
+]
+]
+}
+},
+{
+"id":"ICDZ-035",
+"n":"Bio-Mech Hound",
+"al":"Prototype X",
+"t":"S",
+"s":"teen",
+"b":"canine",
+"p":"cyborg",
+"c":3,
+"l":3,
+"r":"RST",
+"x":"[Survive Phase] Once per turn, when this Specimen battles, you may pay 1 Power Grid to give it +1500 TL.",
+"e":{
+"btl":{
+"cost":1,
+"buff":1.5
+}
+}
+},
+{
+"id":"ICDZ-036",
+"n":"Emergency Power Reroute",
+"t":"E",
+"c":0,
+"r":"STD",
+"x":"[Main Phase] Gain +2 Power Grid for this turn only. You cannot play Experiments for the rest of this turn.",
+"e":{
+"play":[
+[
+"pwr",
+2
+],
+[
+"noExp"
+]
+]
+}
+},
+{
+"id":"ICDZ-037",
+"n":"Incinerator Purge",
+"t":"E",
+"c":2,
+"r":"STD",
+"x":"[Main Phase] Target 1 Specimen with 3000 TL or less and send it to the Incinerator.",
+"e":{
+"play":[
+[
+"purge",
+3
+]
+]
+}
+},
+{
+"id":"ICDZ-038",
+"n":"Containment Breach",
+"t":"E",
+"c":3,
+"r":"CIF",
+"x":"[Main Phase] All Specimens you control gain +1000 TL until the End Phase. If you control an Amalgam, they gain +1500 TL instead.",
+"e":{
+"play":[
+[
+"teamBuff",
+1,
+1.5,
+"amalgam"
+]
+]
+}
+},
+{
+"id":"ICDZ-039",
+"n":"Sedative Mist",
+"t":"E",
+"c":1,
+"r":"STD",
+"x":"[Main Phase] Target opponent's Specimen cannot attack during their next Survive Phase.",
+"e":{
+"play":[
+[
+"sedate"
+]
+]
+}
+},
+{
+"id":"ICDZ-040",
+"n":"Autopsy Report",
+"t":"E",
+"c":1,
+"r":"STD",
+"x":"[Main Phase] Draw 2 cards, then send 1 card from your hand to the Incinerator.",
+"e":{
+"play":[
+[
+"draw",
+2
+],
+[
+"disc",
+1
+]
+]
+}
+},
+{
+"id":"ICDZ-041",
+"n":"Biohazard Alert",
+"t":"E",
+"c":2,
+"r":"RST",
+"x":"[Main Phase] Search your deck for 1 Infected or Vector Specimen, reveal it, and add it to your hand. Shuffle your deck.",
+"e":{
+"play":[
+[
+"tutor",
+[
+"infected",
+"vector"
+]
+]
+]
+}
+},
+{
+"id":"ICDZ-042",
+"n":"Cryo-Stasis Chamber",
+"t":"E",
+"c":3,
+"r":"RST",
+"x":"[Main Phase] Target Specimen loses all abilities and its TL becomes 1000 until your next Feed Phase.",
+"e":{
+"play":[
+[
+"freeze"
+]
+]
+}
+},
+{
+"id":"ICDZ-043",
+"n":"Blackout Protocol",
+"t":"E",
+"c":4,
+"r":"CIF",
+"x":"[Main Phase] Both players discard down to 2 cards in hand. Your opponent loses 1 Power Grid on their next Feed Phase.",
+"e":{
+"play":[
+[
+"blackout"
+]
+]
+}
+},
+{
+"id":"ICDZ-044",
+"n":"Tissue Regeneration",
+"t":"E",
+"c":2,
+"r":"STD",
+"x":"[Main Phase] Return up to 2 Specimens from your Incinerator to your hand. You lose 1 Life Point.",
+"e":{
+"play":[
+[
+"regen",
+2
+]
+]
+}
+},
+{
+"id":"ICDZ-045",
+"n":"Neural Override",
+"t":"E",
+"c":5,
+"r":"RDT",
+"x":"[Main Phase] Take control of 1 opponent's Specimen with Power Cost 4 or less until the End Phase. It can attack this turn.",
+"e":{
+"play":[
+[
+"steal",
+4
+]
+]
+}
+},
+{
+"id":"ICDZ-046",
+"n":"Pathogen Surge",
+"t":"E",
+"c":1,
+"r":"RST",
+"x":"[Main Phase] Target Specimen gains +1500 TL until the End Phase, then send it to the Incinerator at the start of the End Phase.",
+"e":{
+"play":[
+[
+"pathogen",
+1.5
+]
+]
+}
+},
+{
+"id":"ICDZ-047",
+"n":"Data Wipe",
+"al":"Code Red",
+"t":"E",
+"c":6,
+"r":"RDT",
+"x":"[Main Phase] Send all Specimens on the field to the Incinerator. End your Main Phase.",
+"e":{
+"play":[
+[
+"wipe",
+99
+],
+[
+"endMain"
+]
+]
+}
+},
+{
+"id":"ICDZ-048",
+"n":"Backup Generator",
+"t":"E",
+"c":0,
+"r":"STD",
+"x":"[Main Phase] If you control no Specimens, gain +1 Power Grid and draw 1 card.",
+"e":{
+"play":[
+[
+"backup"
+]
+]
+}
+},
+{
+"id":"ICDZ-049",
+"n":"Specimen Recall",
+"t":"E",
+"c":2,
+"r":"RST",
+"x":"[Main Phase] Return 1 Specimen on the field to its owner's hand.",
+"e":{
+"play":[
+[
+"bounce"
+]
+]
+}
+},
+{
+"id":"ICDZ-050",
+"n":"Forced Mutation",
+"t":"E",
+"c":3,
+"r":"CIF",
+"x":"[Main Phase] Send 1 Specimen you control to the Incinerator; play 1 Specimen from your hand with Power Cost up to 2 higher without paying its Power Cost.",
+"e":{
+"play":[
+[
+"mutate",
+2
+]
+]
+}
+}
+]
+}
