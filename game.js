@@ -1,7 +1,7 @@
 // Project Nexus v0.1 — player 0 = you, player 1 = AI
 let S;
 const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SH={STD:'□',RST:'△'};
+const SH={STD:'□',RST:'△',CIF:'◇',RDT:'◆'};
 // Power grid: S.g > 0 is YOUR side, S.g < 0 is the AI's side (range -9..9)
 const pw=p=>p?-S.g:S.g, tl=z=>z.c.l+z.m;
 const log=m=>{$('log').textContent=(m+'\n'+$('log').textContent).slice(0,1300)};
@@ -71,11 +71,11 @@ async function ai(){
 let manual=true;
 const group=a=>{const m=new Map();a.forEach((c,i)=>{const g=m.get(c.id);g?g.n++:m.set(c.id,{c,i,n:1})});return[...m.values()]};
 const stk=n=>n>2?'s3':n>1?'s2':'',qty=n=>n>1?`<b class="qty">×${n}</b>`:'';
-const card=(c,t)=>{const sp=c.t=='S',[bf,age]=(c.b||'').split(' · ');
- return `<div class="card ${c.t}"><div class="in"><div class="nm"><span>${c.n}${c.al?' / '+c.al:''}</span><i class="co">${c.c}</i></div><div class="art">${c.a?`<img src="${c.a}" alt="">`:'Card Art'}<b class="rar">${SH[c.r]||'?'}</b></div><div class="st">${sp?`<span class="tl">${t} TL</span><span class="bio">${bf} / ${age||'—'} + ${c.p}</span>`:'<span class="bio">Experiment</span>'}</div><div class="tx"><p>${txt(c)}</p></div><div class="ft"><span>${c.id}</span><span>${c.by||''}</span></div></div></div>`};
+const card=(c,t)=>{const sp=c.t=='S';
+ return `<div class="card ${c.t}"><div class="in"><div class="nm"><span>${c.n}${c.al?' / '+c.al:''}</span><i class="co">${c.c}</i></div><div class="art">${c.a?`<img src="${c.a}" alt="">`:'Card Art'}<b class="rar ${c.r}" title="${c.r}">${SH[c.r]||'?'}</b></div><div class="st">${sp?`<span class="tl">${t} TL</span><span class="bio">${c.s} ${c.b} · ${c.p}</span>`:'<span class="bio">Experiment</span>'}</div><div class="tx"><p>${txt(c)}</p></div><div class="ft"><span>${c.id}</span><span>${c.by||''}</span></div></div></div>`};
 const piles=p=>{const i=S.inc[p],top=i[i.length-1];
- return `<div class="piles"><div class="pile" data-pile="d${p}"><div class="card back"><div class="in">NEXUS</div></div><small>Deck ${S.deck[p].length}</small></div><div class="pile" data-pile="i${p}">${top?card(top,top.l):'<div class="slot"></div>'}<small>Incinerator ${i.length}</small></div></div>`};
-const side=p=>`<div class="half"><div class="stat"><b>${S.life[p]}</b><span>Life</span><em>Hand ${S.hand[p].length}</em></div><div class="zones">${S.field[p].map((z,i)=>`<div class="slot ${z&&z.tap?'tap':''} ${z&&z.sick?'sick':''} ${!p&&z&&!z.tap&&!z.sick&&S.ph=='survive'&&!S.turn&&!S.over?'can':''}" ${p?'':`data-z=${i}`}>${z?card(z.c,tl(z)):''}</div>`).join('')}</div>${piles(p)}</div>`;
+ return `<div class="piles"><div class="pile" data-pile="d${p}"><div class="card back"><div class="in">NEXUS</div></div><small>Deck ${S.deck[p].length}</small></div><div class="pile" data-pile="i${p}">${top?card(top,top.l):'<div class="slot" data-n="INCINERATOR"></div>'}<small>Incinerator ${i.length}</small></div></div>`};
+const side=p=>`<div class="half"><div class="stat"><b>${S.life[p]}</b><span>Life</span><em>Hand ${S.hand[p].length}</em></div><div class="zones">${S.field[p].map((z,i)=>`<div class="slot ${z&&z.tap?'tap':''} ${z&&z.sick?'sick':''} ${!p&&z&&!z.tap&&!z.sick&&S.ph=='survive'&&!S.turn&&!S.over?'can':''}" ${p?'':`data-z=${i}`} data-n="CELL 0${i+1}">${z?card(z.c,tl(z)):''}</div>`).join('')}</div>${piles(p)}</div>`;
 function render(){
  const ok=c=>S.turn==0&&S.ph=='main'&&!S.over&&c.c<=pw(0)+9&&(c.t=='E'||S.field[0].includes(null));
  $('p1').innerHTML=side(1);
