@@ -1,5 +1,5 @@
 // Project Nexus v0.1 — player 0 = you, player 1 = AI
-let S;
+let S,CARDS=[],BYID={},DECK={},built=0;
 const $=id=>document.getElementById(id), sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SH={STD:'□',RST:'△',CIF:'◇',RDT:'◆'};
 // Power grid: S.g > 0 is YOUR side, S.g < 0 is the AI's side (range -9..9)
@@ -95,12 +95,13 @@ function view(k){const p=+k[1],d=k[0]=='d';
  if(d&&p)return; // the AI's deck stays hidden
  const l=d?[...S.deck[0]].sort((a,b)=>a.n.localeCompare(b.n)):[...S.inc[p]].reverse(),v=$('view');
  v.hidden=false;v.innerHTML=`<div class="vp"><div class="vh"><div><h2>${p?"AI's":'Your'} ${d?'Deck':'Incinerator'}</h2><small>${d?'Sorted A–Z, draw order hidden':'Newest card first'} · click here or outside to close</small></div><span class="chip">${l.length} cards</span><span class="x">✕ Close</span></div><div class="grid">${group(l).map(g=>`<div class="stk ${stk(g.n)}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')||'<p>Empty.</p>'}</div></div>`}
-const shut=()=>$('view').hidden=true;
+const shut=()=>{$('view').hidden=true;$('deck').hidden=true};
 $('view').onclick=e=>{if(e.target.closest('.vh')||!e.target.closest('.vp'))shut()};
 document.onkeydown=e=>{if(e.key=='Escape')shut()};
 let zt;
-document.onmouseover=e=>{const c=e.target.closest('.card');if(c&&!c.classList.contains('back')&&!c.closest('#zoom')){clearTimeout(zt);$('zoom').innerHTML=c.outerHTML}};
-document.onmouseout=e=>{const c=e.target.closest('.card');if(c&&!c.closest('#zoom')){clearTimeout(zt);zt=setTimeout(()=>$('zoom').innerHTML='',150)}};
+const zoomOf=e=>{const r=e.target.closest('[data-cid]');if(r){const c=BYID[r.dataset.cid];return card(c,c.l)}const c=e.target.closest('.card');return c&&!c.classList.contains('back')&&!c.closest('#zoom')?c.outerHTML:null};
+document.onmouseover=e=>{const h=zoomOf(e);if(h){clearTimeout(zt);$('zoom').innerHTML=h}};
+document.onmouseout=e=>{if(zoomOf(e)){clearTimeout(zt);zt=setTimeout(()=>$('zoom').innerHTML='',150)}};
 
 async function humanPlay(i){const c=S.hand[0][i];let tg;
  if(manual){const[a,n]=(c.f||[]).find(([a])=>a=='kill'||a=='buff')||[];
@@ -121,12 +122,54 @@ $('bEnd').onclick=()=>{if(mine())endTurn()};
 $('bMan').onclick=()=>{manual=!manual;$('bMan').textContent='Manual targeting: '+(manual?'On':'Off')};
 $('bNew').onclick=()=>init();
 
+// ---------- deck storage + builder ----------
+const store={get:()=>{try{return JSON.parse(localStorage.getItem('nexus.decks'))||{}}catch{return{}}},set:o=>{try{localStorage.setItem('nexus.decks',JSON.stringify(o))}catch{}}};
+const active=()=>{try{return localStorage.getItem('nexus.active')||''}catch{return''}};
+const setActive=n=>{try{localStorage.setItem('nexus.active',n)}catch{}};
+const esc=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const total=d=>Object.values(d).reduce((a,b)=>a+b,0);
+const valid=d=>total(d)==50&&Object.entries(d).every(([id,n])=>BYID[id]&&n<=4); // 50 cards, max 4 per setcode
+const starter=()=>{const d={};CARDS.forEach((c,i)=>d[c.id]=i<2?3:2);return d};
+const expand=d=>shuffle(Object.entries(d).flatMap(([id,n])=>BYID[id]?Array(n).fill(BYID[id]):[]));
+let bf={q:'',t:''};
+const say=t=>$('bmsg').textContent=t;
+function drawPool(){const g=$('bpool'),st=g.scrollTop;
+ g.innerHTML=CARDS.filter(c=>(!bf.t||c.t==bf.t)&&(!bf.q||[c.n,c.s,c.b,c.p,c.id].join(' ').toLowerCase().includes(bf.q))).map(c=>{const n=DECK[c.id]||0;
+  return `<div class="pc ${n>=4?'max':''}" data-id="${c.id}">${card(c,c.l)}${n?`<b class="qty">×${n}</b>`:''}</div>`}).join('')||'<p>No matches.</p>';g.scrollTop=st}
+function drawList(){const l=Object.keys(DECK).map(i=>BYID[i]).filter(Boolean).sort((a,b)=>(a.t==b.t?0:a.t=='S'?-1:1)||a.c-b.c||a.n.localeCompare(b.n));
+ $('blist').innerHTML=l.map(c=>`<div class="row" data-cid="${c.id}"><span class="rc">${c.c}</span><span class="rn">${c.n}</span><span class="rr ${c.r}">${SH[c.r]}</span><button data-a="-" data-id="${c.id}">−</button><b>${DECK[c.id]}</b><button data-a="+" data-id="${c.id}">+</button></div>`).join('')||'<p>Empty. Click cards to add them.</p>'}
+function refreshB(){$('bstat').textContent=`${total(DECK)} / 50${valid(DECK)?' ✓':''}`;drawPool();drawList();
+ $('bsel').innerHTML='<option value="">Saved decks…</option>'+Object.keys(store.get()).map(n=>`<option value="${esc(n)}"${n==active()?' selected':''}>${esc(n)}</option>`).join('')}
+function addCard(id,d){const n=(DECK[id]||0)+d;if(d>0&&(n>4||total(DECK)>=50))return say(n>4?'Max 4 copies per setcode.':'Deck is full (50 cards).');
+ if(n<=0)delete DECK[id];else DECK[id]=n;say('');refreshB()}
+function saveDeck(){const n=$('bname').value.trim()||'My Deck',o=store.get();o[n]={...DECK};store.set(o);setActive(n);$('bname').value=n;refreshB();
+ say(valid(DECK)?`Saved “${n}”. It will be used in new games.`:`Saved “${n}” as a work in progress. It needs exactly 50 cards to be played.`)}
+function builder(){const v=$('deck');v.hidden=false;
+ if(!built){DECK={...(store.get()[active()]||starter())};built=1}
+ v.innerHTML=`<div class="vp"><div class="vh"><div><h2>Deck Builder</h2><small>Click a card to add · right-click to remove · max 4 per setcode · exactly 50 to play</small></div><span class="chip" id="bstat"></span><span class="x" id="bx">✕ Close</span></div>
+ <div class="bb"><div class="bpool"><div class="bf"><input id="bq" placeholder="Search name, stage, bioform, phenotype…"><button data-f="">All</button><button data-f="S">Specimens</button><button data-f="E">Experiments</button></div><div class="grid" id="bpool"></div></div>
+ <div class="blist"><div class="bn"><input id="bname" maxlength="24" placeholder="Deck name"><button id="bsave">Save</button></div>
+ <div class="bn"><select id="bsel"></select><button id="bload">Load</button><button id="bdel">Delete</button></div>
+ <div id="blist"></div><small id="bmsg"></small><div class="bn"><button id="bclr">Clear</button><button id="bstart">Save &amp; Play</button></div></div></div></div>`;
+ $('bname').value=active()||'My Deck';refreshB()}
+$('deck').onclick=e=>{const v=$('deck'),t=e.target;if(t===v||t.closest('#bx')){v.hidden=true;return}
+ const pc=t.closest('.pc'),b=t.closest('[data-a]'),f=t.closest('[data-f]');
+ if(pc)addCard(pc.dataset.id,1);else if(b)addCard(b.dataset.id,b.dataset.a=='+'?1:-1);
+ else if(f){bf.t=f.dataset.f;drawPool()}
+ else if(t.id=='bsave')saveDeck();
+ else if(t.id=='bload'){const n=$('bsel').value;if(n){DECK={...store.get()[n]};setActive(n);$('bname').value=n;refreshB();say(`Loaded “${n}”.`)}}
+ else if(t.id=='bdel'){const n=$('bsel').value,o=store.get();if(n){delete o[n];store.set(o);if(active()==n)setActive('');refreshB();say(`Deleted “${n}”.`)}}
+ else if(t.id=='bclr'){DECK={};say('');refreshB()}
+ else if(t.id=='bstart'){if(!valid(DECK))return say(`Needs exactly 50 cards, max 4 per setcode (now ${total(DECK)} / 50).`);saveDeck();v.hidden=true;init()}};
+$('deck').oncontextmenu=e=>{const pc=e.target.closest('.pc');if(pc){e.preventDefault();addCard(pc.dataset.id,-1)}};
+$('deck').oninput=e=>{if(e.target.id=='bq'){bf.q=e.target.value.toLowerCase();drawPool()}};
+$('bDeck').onclick=builder;
+
 async function init(){
- try{const d=await(await fetch('cards.json')).json();
-  const cs=d.cards.map((c,i)=>({...c,id:d.set+'-'+String(i+1).padStart(3,'0')}));
-  // placeholder 50-card deck: 2 copies of each card + 1 extra of the first two (max 4 per setcode)
-  const mk=()=>{const a=[];cs.forEach((c,i)=>{a.push(c,c);if(i<2)a.push(c)});return shuffle(a)};
-  S={deck:[mk(),mk()],hand:[[],[]],field:[[null,null,null,null],[null,null,null,null]],inc:[[],[]],life:[6,6],g:0,turn:0,ph:'main',over:0,fresh:[]};
+ try{if(!CARDS.length){const d=await(await fetch('cards.json')).json();
+   CARDS=d.cards.map((c,i)=>({...c,id:c.id||d.set+'-'+String(i+1).padStart(3,'0')}));BYID=Object.fromEntries(CARDS.map(c=>[c.id,c]))}
+  const sv=store.get()[active()],pd=sv&&valid(sv)?sv:starter();
+  S={deck:[expand(pd),expand(starter())],hand:[[],[]],field:[[null,null,null,null],[null,null,null,null]],inc:[[],[]],life:[6,6],g:0,turn:0,ph:'main',over:0,fresh:[]};
   S.hand.forEach((h,i)=>{for(let k=0;k<4;k++)h.push(S.deck[i].pop())});S.fresh=S.hand[0].map(c=>c.id);
   $('log').textContent='';startTurn(0)}
  catch{S={};$('log').textContent='Could not load cards.json. Open the game through GitHub Pages or a local server, not by double-clicking index.html.'}}
