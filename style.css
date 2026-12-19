@@ -67,3 +67,4 @@ button:hover,button:focus-visible{background:#3f7f76;outline:2px solid #e0a43a}
 .s3{--stk:0 -6px 0 0 #1b2523,0 -6px 0 2px #d8cdb4,0 -12px 0 0 #1b2523,0 -12px 0 2px #d8cdb4}
 #view .stk{position:relative}#view .stk .card{border-radius:6px;box-shadow:var(--stk,0 0 #0000)}
 .qty{position:absolute;left:-8px;top:-8px;z-index:3;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:#e0a43a;color:#17171a;display:grid;place-items:center;font:bold 14px Georgia,serif}
+#logp{z-index:1}
