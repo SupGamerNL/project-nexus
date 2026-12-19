@@ -81,8 +81,10 @@ function render(){
 function view(k){const p=+k[1],d=k[0]=='d';
  if(d&&p)return; // the AI's deck stays hidden
  const l=d?[...S.deck[0]].sort((a,b)=>a.n.localeCompare(b.n)):[...S.inc[p]].reverse(),v=$('view');
- v.hidden=false;v.innerHTML=`<h2>${p?"AI's":'Your'} ${d?'deck (sorted A–Z)':'incinerator (newest first)'} · ${l.length} cards · click to close</h2><div class="grid">${l.map(c=>card(c,c.l)).join('')||'<p>Empty.</p>'}</div>`}
-$('view').onclick=()=>$('view').hidden=true;
+ v.hidden=false;v.innerHTML=`<div class="vp"><div class="vh"><div><h2>${p?"AI's":'Your'} ${d?'Deck':'Incinerator'}</h2><small>${d?'Sorted A–Z, draw order hidden':'Newest card first'} · click here or outside to close</small></div><span class="chip">${l.length} cards</span><span class="x">✕ Close</span></div><div class="grid">${l.map(c=>card(c,c.l)).join('')||'<p>Empty.</p>'}</div></div>`}
+const shut=()=>$('view').hidden=true;
+$('view').onclick=e=>{if(e.target.closest('.vh')||!e.target.closest('.vp'))shut()};
+document.onkeydown=e=>{if(e.key=='Escape')shut()};
 document.onmouseover=e=>{const c=e.target.closest('.card');if(c&&!c.classList.contains('back')&&!c.closest('#zoom'))$('zoom').innerHTML=c.outerHTML};
 
 async function humanPlay(i){const c=S.hand[0][i];let tg;

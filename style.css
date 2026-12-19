@@ -5,7 +5,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;padding:8
 h1{margin:0;font:normal 28px Impact,'Arial Black',sans-serif;letter-spacing:5px;color:#b8452d}
 #phase{font-size:18px;color:#e0a43a}
 #app{display:grid;grid-template-columns:var(--aside) 1fr;gap:16px;padding:10px 16px}
-aside{position:sticky;top:8px;align-self:start}
+aside{position:sticky;top:8px;align-self:start;z-index:11}
 #zoom{min-height:calc(var(--aside)*1.4);display:flex;justify-content:center;align-items:flex-start}
 #zoom .card{--w:calc(var(--aside) - 10px)}
 #bar{display:grid;gap:8px;margin:12px 0}
@@ -49,5 +49,14 @@ button:hover,button:focus-visible{background:#3f7f76;outline:2px solid #e0a43a}
 #gauge i{font-style:normal;padding:0 10px;color:#a89f88}
 #ask{position:fixed;left:30%;right:30%;top:32%;background:#17171af5;border:2px solid #b8452d;padding:20px;text-align:center;z-index:20;font-size:17px}
 #ask button{margin:6px}
-#view{position:fixed;inset:0 0 0 var(--aside);background:#101012f2;z-index:10;overflow:auto;padding:20px}
-#view .grid{display:flex;flex-wrap:wrap;gap:14px}#view .card{--w:min(10vw,150px)}
+#view .card{--w:min(10vw,150px)}
+#view{position:fixed;inset:0;background:#000000a6;z-index:10;padding:16px 16px 16px calc(var(--aside) + 32px);display:flex}
+#view[hidden]{display:none}
+.vp{flex:1;min-width:0;display:flex;flex-direction:column;border:3px double #b8452d;background:#1f2326;border-radius:8px;overflow:hidden;box-shadow:0 0 40px #000}
+.vh{display:flex;align-items:center;gap:16px;padding:14px 20px;background:linear-gradient(#2c3135,#1f2326);border-bottom:3px solid #b8452d;cursor:pointer}
+.vh h2{margin:0;font:normal 30px Impact,'Arial Black',sans-serif;letter-spacing:4px;color:#e0a43a}
+.vh small{display:block;color:#7fa8a0;font-size:14px;margin-top:2px}
+.vh .chip{margin-left:auto;background:#24413d;border:2px solid #3f7f76;padding:6px 14px;border-radius:20px;font-weight:bold}
+.vh .x{border:2px solid #b8452d;padding:6px 14px;border-radius:4px;font-weight:bold}
+.vh:hover .x{background:#b8452d}
+#view .grid{flex:1;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px;padding:18px;background:repeating-linear-gradient(0deg,#101214,#101214 3px,#121518 3px,#121518 6px);box-shadow:inset 0 0 24px #000}
