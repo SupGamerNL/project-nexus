@@ -1,5 +1,5 @@
 // Project Nexus v0.1 — player 0 = you, player 1 = AI
-let S,CARDS=[],BYID={},DECK={},built=0,fromMenu=0,OPPS=[],PK=null;
+let S,CARDS=[],BYID={},DECK={},built=0,fromMenu=0,OPPS=[],PK=null,STARTD={};
 const OD={vol:70,snd:1,spd:1,zoom:1,manual:1,log:1,confirm:0,diff:'normal'};
 let O={...OD,...(()=>{try{return JSON.parse(localStorage.getItem('nexus.opts'))||{}}catch{return{}}})()};
 const saveO=()=>{try{localStorage.setItem('nexus.opts',JSON.stringify(O))}catch{}};
@@ -229,26 +229,27 @@ const active=()=>{try{return localStorage.getItem('nexus.active')||''}catch{retu
 const setActive=n=>{try{localStorage.setItem('nexus.active',n)}catch{}};
 const esc=t=>t.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const total=d=>Object.values(d).reduce((a,b)=>a+b,0);
-const valid=d=>total(d)==50&&Object.entries(d).every(([id,n])=>BYID[id]&&n<=4); // 50 cards, max 4 per setcode
-const starter=()=>{const d={};CARDS.forEach(c=>d[c.id]=1);return d}; // one of each = the 50-card set
+const valid=d=>total(d)==50&&Object.entries(d).every(([id,n])=>BYID[id]&&n<=Math.min(4,owned(id))); // 50 cards, max 4 per setcode, only owned copies
+const starter=()=>({...STARTD}); // the 50-card starter collection doubles as the default deck
 const expand=d=>shuffle(Object.entries(d).flatMap(([id,n])=>BYID[id]?Array(n).fill(BYID[id]):[]));
-let bf={q:'',t:''};
+let bf={q:'',t:'',o:0};
 const say=t=>$('bmsg').textContent=t;
 function drawPool(){const g=$('bpool'),st=g.scrollTop;
- g.innerHTML=CARDS.filter(c=>(!bf.t||c.t==bf.t)&&(!bf.q||[c.n,c.s,c.b,c.p,c.id].join(' ').toLowerCase().includes(bf.q))).map(c=>{const n=DECK[c.id]||0;
-  return `<div class="pc ${n>=4?'max':''}" data-id="${c.id}">${card(c,c.l)}${n?`<b class="qty">×${n}</b>`:''}</div>`}).join('')||'<p>No matches.</p>';g.scrollTop=st}
+ g.innerHTML=CARDS.filter(c=>(!bf.t||c.t==bf.t)&&(!bf.o||owned(c.id)>0)&&(!bf.q||[c.n,c.s,c.b,c.p,c.id].join(' ').toLowerCase().includes(bf.q))).map(c=>{const n=DECK[c.id]||0,o=owned(c.id);
+  return `<div class="pc ${!o?'locked':n>=Math.min(4,o)?'max':''}" data-id="${c.id}">${card(c,c.l)}${o?`<b class="qty">${n}/${o}</b>`:'<b class="lk">NOT OWNED</b>'}</div>`}).join('')||'<p>No matches.</p>';g.scrollTop=st;document.querySelectorAll('.bf [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f=='own'?!!bf.o:b.dataset.f==bf.t))}
 function drawList(){const l=Object.keys(DECK).map(i=>BYID[i]).filter(Boolean).sort((a,b)=>(a.t==b.t?0:a.t=='S'?-1:1)||a.c-b.c||a.n.localeCompare(b.n));
  $('blist').innerHTML=l.map(c=>`<div class="row" data-cid="${c.id}"><span class="rc">${c.c}</span><span class="rn">${c.n}</span><span class="rr ${c.r}" title="${RN[c.r]}">${SH[c.r]}</span><button data-a="-" data-id="${c.id}">−</button><b>${DECK[c.id]}</b><button data-a="+" data-id="${c.id}">+</button></div>`).join('')||'<p>Empty. Click cards to add them.</p>'}
 function refreshB(){$('bstat').textContent=`${total(DECK)} / 50${valid(DECK)?' ✓':''}`;drawPool();drawList();
  $('bsel').innerHTML='<option value="">Saved decks…</option>'+Object.keys(store.get()).map(n=>`<option value="${esc(n)}"${n==active()?' selected':''}>${esc(n)}</option>`).join('')}
-function addCard(id,d){const n=(DECK[id]||0)+d;if(d>0&&(n>4||total(DECK)>=50))return say(n>4?'Max 4 copies per setcode.':'Deck is full (50 cards).');
+function addCard(id,d){const n=(DECK[id]||0)+d;if(d>0&&n>owned(id))return say(owned(id)?`You only own ${owned(id)} cop${owned(id)>1?'ies':'y'} of this card.`:'You do not own this card yet. Win Specimen Challenges to earn packs.');
+ if(d>0&&(n>4||total(DECK)>=50))return say(n>4?'Max 4 copies per setcode.':'Deck is full (50 cards).');
  if(n<=0)delete DECK[id];else DECK[id]=n;say('');refreshB()}
 function saveDeck(){const n=$('bname').value.trim()||'My Deck',o=store.get();o[n]={...DECK};store.set(o);setActive(n);$('bname').value=n;refreshB();
  say(valid(DECK)?`Saved “${n}”. It will be used in new games.`:`Saved “${n}” as a work in progress. It needs exactly 50 cards to be played.`)}
 function builder(){const v=$('deck');v.hidden=false;document.body.classList.add('indeck');
- if(!built){DECK={...(store.get()[active()]||starter())};built=1}
- v.innerHTML=`<div class="vp"><div class="vh"><div><h2>Deck Builder</h2><small>Click a card to add · right-click to remove · max 4 per setcode · exactly 50 to play</small></div><span class="chip" id="bstat"></span><span class="x" id="bx">✕ Close</span></div>
- <div class="bb"><div class="bpool"><div class="bf"><input id="bq" placeholder="Search name, stage, bioform, phenotype…"><button data-f="">All</button><button data-f="S">Specimens</button><button data-f="E">Experiments</button></div><div class="grid" id="bpool"></div></div>
+ if(!built){DECK=clampDeck(store.get()[active()]||starter());built=1}
+ v.innerHTML=`<div class="vp"><div class="vh"><div><h2>Deck Builder</h2><small>Click a card to add · right-click to remove · owned copies only · max 4 per setcode · exactly 50 to play</small></div><span class="chip" id="bstat"></span><span class="x" id="bx">✕ Close</span></div>
+ <div class="bb"><div class="bpool"><div class="bf"><input id="bq" placeholder="Search name, stage, bioform, phenotype…"><button data-f="">All</button><button data-f="S">Specimens</button><button data-f="E">Experiments</button><button data-f="own">Owned only</button></div><div class="grid" id="bpool"></div></div>
  <div class="blist"><div class="bn"><input id="bname" maxlength="24" placeholder="Deck name"><button id="bsave">Save</button></div>
  <div class="bn"><select id="bsel"></select><button id="bload">Load</button><button id="bdel">Delete</button></div>
  <div id="blist"></div><small id="bmsg"></small><div class="bn"><button id="bclr">Clear</button><button id="bstart">Save &amp; Play</button></div></div></div></div>`;
@@ -256,9 +257,9 @@ function builder(){const v=$('deck');v.hidden=false;document.body.classList.add(
 $('deck').onclick=e=>{const v=$('deck'),t=e.target;if(t===v||t.closest('#bx')){closeDeck();return}
  const pc=t.closest('.pc'),b=t.closest('[data-a]'),f=t.closest('[data-f]');
  if(pc)addCard(pc.dataset.id,1);else if(b)addCard(b.dataset.id,b.dataset.a=='+'?1:-1);
- else if(f){bf.t=f.dataset.f;drawPool()}
+ else if(f){if(f.dataset.f=='own')bf.o=bf.o?0:1;else bf.t=f.dataset.f;drawPool()}
  else if(t.id=='bsave')saveDeck();
- else if(t.id=='bload'){const n=$('bsel').value;if(n){DECK={...store.get()[n]};setActive(n);$('bname').value=n;refreshB();say(`Loaded “${n}”.`)}}
+ else if(t.id=='bload'){const n=$('bsel').value;if(n){DECK=clampDeck(store.get()[n]);setActive(n);$('bname').value=n;refreshB();say(`Loaded “${n}”.`)}}
  else if(t.id=='bdel'){const n=$('bsel').value,o=store.get();if(n){delete o[n];store.set(o);if(active()==n)setActive('');refreshB();say(`Deleted “${n}”.`)}}
  else if(t.id=='bclr'){DECK={};say('');refreshB()}
  else if(t.id=='bstart'){if(!valid(DECK))return say(`Needs exactly 50 cards, max 4 per setcode (now ${total(DECK)} / 50).`);saveDeck();hideDeck();init()}};
@@ -268,7 +269,7 @@ $('bDeck').onclick=()=>{fromMenu=0;builder()};
 
 async function loadCards(){if(CARDS.length)return;
  const d=await(await fetch('cards.json')).json();
- CARDS=d.cards.map((c,i)=>({...c,id:c.id||d.set+'-'+String(i+1).padStart(3,'0')}));BYID=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+ CARDS=d.cards.map((c,i)=>({...c,id:c.id||d.set+'-'+String(i+1).padStart(3,'0')}));BYID=Object.fromEntries(CARDS.map(c=>[c.id,c]));STARTD=d.starter||Object.fromEntries(CARDS.map(c=>[c.id,1]));
  try{OPPS=await(await fetch('opponents.json')).json()}catch{OPPS=[]}}
 async function init(opp){
  try{await loadCards();
@@ -281,20 +282,23 @@ async function init(opp){
 // ---------- challenges, booster packs, end-of-game ----------
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const packs=()=>lsGet('nexus.packs',0),coll=()=>lsGet('nexus.coll',{}),wins=()=>lsGet('nexus.wins',{});
+const packs=()=>lsGet('nexus.packs',0),coll=()=>{const c=lsGet('nexus.coll2',null);if(c)return c;const o=lsGet('nexus.coll',{}),d={...STARTD};for(const k in o)d[k]=(d[k]||0)+o[k];return d}, // starter collection + pack cards
+ owned=id=>coll()[id]||0,
+ clampDeck=d=>{const o={};for(const[id,n]of Object.entries(d||{})){const m=Math.min(n,4,owned(id));if(m>0&&BYID[id])o[id]=m}return o},
+ wins=()=>lsGet('nexus.wins',{});
 // pack slots: [rarity, chance] lists. 3 Standard, 1 Restricted/Classified, 1 Restricted/Classified/Redacted
 const SLOTS=[[['STD',1]],[['STD',1]],[['STD',1]],[['RST',.85],['CIF',.15]],[['RST',.6],['CIF',.3],['RDT',.1]]];
 function rollPack(){const out=[];for(const sl of SLOTS){let c,t=0;
  do{let r=Math.random(),k=sl[sl.length-1][0];for(const[x,w]of sl){if(r<w){k=x;break}r-=w}
   const pool=CARDS.filter(y=>y.r==k);c=pool[Math.floor(Math.random()*pool.length)]}while(out.includes(c)&&++t<40);out.push(c)}return out}
 function openPack(){const n=packs();if(n<1||!CARDS.length)return;lsSet('nexus.packs',n-1);
- const cs=rollPack(),co=coll(),nw=cs.map(c=>!co[c.id]);cs.forEach(c=>co[c.id]=(co[c.id]||0)+1);lsSet('nexus.coll',co);
+ const cs=rollPack(),co=coll(),nw=cs.map(c=>!co[c.id]);cs.forEach(c=>co[c.id]=(co[c.id]||0)+1);lsSet('nexus.coll2',co);
  PK={cs,nw,rev:cs.map(()=>0),last:-1};menu('open')}
 function chalHTML(){const w=wins();
  return `<p>Each opponent is a Specimen with its own deck and its own way of fighting. Defeat one to earn a Containment Pack. You play with your saved deck (or the starter set if you have none).</p><div class="opps">${OPPS.map(o=>{const c=BYID[o.card];
   return `<div class="opp">${card(c,c.l)}<h4>${o.title}</h4><div class="tag">${o.tag} · Threat: ${o.threat}</div><p>${o.blurb}</p><div class="won">${w[o.id]?`Defeated ×${w[o.id]}`:'Not yet defeated'}</div><button data-m="fight" data-id="${o.id}">Challenge</button></div>`}).join('')||'<p>No opponents found (opponents.json).</p>'}</div>`}
 function packsHTML(){const n=packs(),u=Object.keys(coll()).length;
- return `<div class="orow"><span>Containment Packs ready to open</span><b>${n}</b></div><div class="orow"><span>Cards collected</span><b>${u} / ${CARDS.length} unique</b></div><div class="orow"><span>Open a pack: 5 cards with at least one Restricted or better</span><button data-m="openpack" ${n?'':'disabled'}>Open a pack</button></div><p>Win Specimen Challenges to earn more packs. Your collection is tracked, but the Deck Builder does not limit you to it yet.</p>`}
+ return `<div class="orow"><span>Containment Packs ready to open</span><b>${n}</b></div><div class="orow"><span>Cards collected</span><b>${u} / ${CARDS.length} unique</b></div><div class="orow"><span>Open a pack: 5 cards with at least one Restricted or better</span><button data-m="openpack" ${n?'':'disabled'}>Open a pack</button></div><p>Win Specimen Challenges to earn more packs. The Deck Builder only lets you use cards you own, up to 4 copies of each.</p>`}
 function openHTML(){const all=PK.rev.every(Boolean),n=packs();
  return `<div class="flipgrid">${PK.cs.map((c,i)=>PK.rev[i]?`<div class="flip glow ${c.r}"><div class="${PK.last==i?'pop':''}">${card(c,c.l)}</div>${PK.nw[i]?'<b class="nw">NEW</b>':''}</div>`:`<div class="flip" data-m="flip" data-i="${i}"><div class="card back"><div class="in">NEXUS</div></div></div>`).join('')}</div><div class="orow"><span>${all?'All cards revealed.':'Click a card to flip it.'}</span><span>${all?'':'<button data-m="revall">Reveal all</button>'}${all&&n?`<button data-m="openpack">Open another (${n} left)</button>`:''}</span></div>`}
 function showEnd(){const q=$('ask'),won=S.over.startsWith('You'),o=S.opp;q.hidden=false;
@@ -316,7 +320,7 @@ const RULES=`<h3>Goal</h3><p>Reduce your opponent's Life from 6 to 0. You also l
 <h3>Clearance Levels</h3><ul><li><span class="rr STD">${SH.STD}</span> white, STD (Standard): common</li><li><span class="rr RST">${SH.RST}</span> steel-blue, RST (Restricted): uncommon</li><li><span class="rr CIF">${SH.CIF}</span> amber, CIF (Classified): rare</li><li><span class="rr RDT">${SH.RDT}</span> crimson, RDT (Redacted): super rare</li></ul>
 <h3>Bioforms and Tags</h3><ul><li><b>Bioforms:</b> human, canine, galline, ursine, leporine, synthoid, amalgam.</li><li><b>Phenotypes:</b> infected, mutated, vector, cadaver, cyborg, robot, android, anomaly.</li><li><b>Stages:</b> child, teen, adult, unidentified.</li></ul>
 <h3>Effect Timing and Keywords</h3><ul><li><b>[On Play]</b> happens when the card is played. <b>[Feed Phase]</b> happens at the start of your Feed Phase. <b>[Main Phase]</b> Experiments resolve when played. Some Specimens have a Main Phase ability: click them during your Main Phase when they glow.</li><li><b>[Survive Phase]</b> effects trigger in battle. <b>[Your Turn]</b> and <b>[Opponent's Turn]</b> are ongoing effects that only apply on that turn. <b>[On Incineration]</b> happens when the Specimen is sent from the field to the incinerator.</li><li><b>[Blocker]</b> can block attacks. <b>[Rush]</b> can attack the turn it is played. <b>[Piercing]</b> deals 1 damage to the opponent when it destroys a lower-TL Specimen in battle.</li><li><b>TL numbers:</b> a TL of 1 counts as 1000 in effect text, so "3000 TL or less" means TL 3 or less. Fractions always round down: +1500 TL is +1 TL, and an effect that would only be +500 TL (+0) does nothing.</li></ul>
-<h3>Challenges and Booster Packs</h3><p>In Specimen Challenges you duel a named Specimen who plays its own deck in its own style. Every victory earns a Containment Pack (5 cards: 3 Standard, 1 Restricted or Classified, and 1 Restricted, Classified or Redacted). Open packs from the Booster Packs page.</p><h3>Controls</h3><ul><li>Hover any card to preview it. Click a card in your hand to play it.</li><li>Press Survive, then click one of your Specimens to attack.</li><li>Click the deck or incinerator piles to view them.</li></ul>`;
+<h3>Challenges and Booster Packs</h3><p>In Specimen Challenges you duel a named Specimen who plays its own deck in its own style. Every victory earns a Containment Pack (5 cards: 3 Standard, 1 Restricted or Classified, and 1 Restricted, Classified or Redacted). Open packs from the Booster Packs page. You begin with a 50-card starter collection, and the Deck Builder only offers cards you own, up to 4 copies of each.</p><h3>Controls</h3><ul><li>Hover any card to preview it. Click a card in your hand to play it.</li><li>Press Survive, then click one of your Specimens to attack.</li><li>Click the deck or incinerator piles to view them.</li></ul>`;
 const tog=(k,l)=>`<div class="orow"><span>${l}</span><button class="${O[k]?'on':''}" data-o="${k}">${O[k]?'On':'Off'}</button></div>`;
 const seg=(k,l,a)=>`<div class="orow"><span>${l}</span><span class="seg">${a.map(([v,n])=>`<button class="${O[k]==v?'on':''}" data-o="${k}" data-v="${v}">${n}</button>`).join('')}</span></div>`;
 const optsHTML=()=>[
@@ -346,7 +350,7 @@ $('menu').onclick=e=>{const t=e.target.closest('button,.x,.flip');if(!t||t.disab
  else if(m=='openpack')openPack();
  else if(m=='flip'){PK.rev[+t.dataset.i]=1;PK.last=+t.dataset.i;sfx(520,.08,'triangle');menu('open')}
  else if(m=='revall'){PK.rev=PK.rev.map(()=>1);PK.last=-1;menu('open')}
- else if(m=='wipe2'){if(t.dataset.arm){['nexus.packs','nexus.coll','nexus.wins'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});delete t.dataset.arm;t.textContent='Reset'}else{t.dataset.arm=1;t.textContent='Click again to confirm'}}
+ else if(m=='wipe2'){if(t.dataset.arm){['nexus.packs','nexus.coll','nexus.coll2','nexus.wins'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});delete t.dataset.arm;t.textContent='Reset'}else{t.dataset.arm=1;t.textContent='Click again to confirm'}}
  else if(m=='resume')$('menu').hidden=true;
  else if(m=='deck'){if(!CARDS.length)return;$('menu').hidden=true;fromMenu=1;builder()}
  else if(m=='rules')menu('rules');else if(m=='opts')menu('opts');else if(m=='back')menu();

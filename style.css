@@ -211,3 +211,8 @@ input,select{font-family:var(--fp)}
 .nw{position:absolute;top:-10px;right:-6px;z-index:3;background:#e0a43a;color:#0d1311;font:bold 12px var(--fa);padding:3px 8px;border-radius:10px}
 .glow.STD .card{box-shadow:0 0 8px 1px #eef3f155}.glow.RST .card{box-shadow:0 0 14px 3px #6f9bc4}
 .glow.CIF .card{box-shadow:0 0 18px 4px #e0a43a}.glow.RDT .card{box-shadow:0 0 22px 6px #c4283c}
+
+/* ---- collection limits in the deck builder ---- */
+.pc.locked .card{opacity:.3;filter:grayscale(1)}
+.lk{position:absolute;left:0;right:0;top:42%;text-align:center;z-index:2;pointer-events:none;font:20px var(--fh);letter-spacing:3px;color:#cfe0da;text-shadow:0 0 6px #000}
+.bf button.on{background:#e0a43a;color:#0d1311;border-color:#e0a43a}
