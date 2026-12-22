@@ -1,5 +1,5 @@
 // Project Nexus v0.1 — player 0 = you, player 1 = AI
-let S,CARDS=[],BYID={},DECK={},built=0,fromMenu=0;
+let S,CARDS=[],BYID={},DECK={},built=0,fromMenu=0,OPPS=[],PK=null;
 const OD={vol:70,snd:1,spd:1,zoom:1,manual:1,log:1,confirm:0,diff:'normal'};
 let O={...OD,...(()=>{try{return JSON.parse(localStorage.getItem('nexus.opts'))||{}}catch{return{}}})()};
 const saveO=()=>{try{localStorage.setItem('nexus.opts',JSON.stringify(O))}catch{}};
@@ -23,6 +23,7 @@ const txt=c=>c.x||`<i>${c.fl||''}</i>`;
 const fs=c=>{const n=(c.x||c.fl||'').length;return n>170?2.9:n>125?3.3:n>85?3.7:4.1};
 const ef=z=>z.c.e||{},own=z=>S.field[0].includes(z)?0:1,fld=p=>S.field[p].filter(Boolean),allS=()=>[...fld(0),...fld(1)];
 const has=(z,k)=>!z.fz&&(z.c.k||[]).includes(k),isBlk=z=>z&&!z.tap&&has(z,'blk');
+const AN=()=>S.opp?S.opp.title:'AI',ap=()=>(S.opp&&S.opp.ai)||{},easy=()=>!S.opp&&O.diff=='easy';
 const cl=c=>`${c.n} (cost ${c.c})`,zl=z=>`${z.c.n} (TL ${tl(z)})`;
 // Threat Level = printed TL + temporary (m) + permanent (mp) bonuses + static effects. 1 TL = 1000 in effect text.
 function tl(z){if(z.fz)return 1;const p=own(z);let v=z.c.l+z.m+z.mp;
@@ -30,7 +31,9 @@ function tl(z){if(z.fz)return 1;const p=own(z);let v=z.c.l+z.m+z.mp;
  if(S.turn==p)for(const y of fld(p))if(!y.fz)for(const[t,a,b]of ef(y).stat||[])if(t=='lord'&&z.c.b==a)v+=b;
  return v}
 
-const win=(p,why)=>{sfx(p?150:700,.5,'triangle');S.over=(p?'AI wins':'You win')+` (${why})!`;log(S.over)};
+const win=(p,why)=>{if(S.over)return;sfx(p?150:700,.5,'triangle');S.over=(p?AN()+' wins':'You win')+` (${why})!`;log(S.over);
+ if(S.opp&&!p){const w=wins();w[S.opp.id]=(w[S.opp.id]||0)+1;lsSet('nexus.wins',w);lsSet('nexus.packs',packs()+1)} // victory = 1 booster pack
+ const st=S;setTimeout(()=>{if(S===st)showEnd()},700)};
 const hurt=(p,n)=>{sfx(110,.25,'sawtooth');S.life[p]-=n;if(S.life[p]<=0)win(1-p,'life points')};
 const toHand=(p,c)=>{S.hand[p].push(c);if(!p)S.fresh.push(c.id)};
 const draw=(p,n=1)=>{for(let i=0;i<n&&!S.over;i++){const c=S.deck[p].pop();if(!c)return win(1-p,'deck out');toHand(p,c);if(!p)sfx(560,.07,'sine')}};
@@ -101,7 +104,7 @@ const OPS={
 
 async function play(p,i){const c=S.hand[p][i],z=S.field[p].indexOf(null);
  if(S.over||c.c>pw(p)+9||(c.t=='S'&&z<0)||(c.t=='E'&&S.ne===p))return;
- S.hand[p].splice(i,1);sfx(300,.1);S.g+=(p?1:-1)*c.c;log(`${p?'AI':'You'} play ${c.n}.`);
+ S.hand[p].splice(i,1);sfx(300,.1);S.g+=(p?1:-1)*c.c;log(`${p?AN():'You'} play ${c.n}.`);
  if(c.t=='S')await drop(p,c);else{await run(p,null,(c.e&&c.e.play)||[],'E');S.inc[p].push(c)}
  if(!S.over&&pw(p)<0)endTurn(true)} // power crossed to the other side: turn ends
 async function activate(p,z){const a=ef(z).act;if(!a||z.used||z.fz||a.cost>pw(p))return;
@@ -127,12 +130,12 @@ async function startTurn(p){const st=S;S.turn=p;S.ph='draw';draw(p);render();
  for(const z of [...fld(p)])if(!z.fz&&ef(z).feed)await run(p,z,ef(z).feed,'S');
  if(S!==st||S.over)return;render();
  await sleep(350);if(S!==st||S.over)return;
- S.ph='main';log(`— ${p?'AI':'Your'} turn —`);render();
+ S.ph='main';log(`— ${p?AN()+"'s":'Your'} turn —`);render();
  if(p){await sleep(700);if(S===st)ai()}}
 
 const pickBlock=(o,a)=>{const bl=S.field[o].filter(isBlk);if(!bl.length)return null;
- if(o&&O.diff=='easy'&&Math.random()<.5)return null;
- if(o)return bl.filter(z=>tl(z)>=tl(a)).sort((x,y)=>tl(x)-tl(y))[0]||(S.life[1]<=2?bl[0]:null);
+ if(o&&easy()&&Math.random()<.5)return null;
+ if(o)return bl.filter(z=>tl(z)>=tl(a)).sort((x,y)=>tl(x)-tl(y))[0]||(S.life[1]<=(ap().blk=='always'?4:2)?bl[0]:null);
  return choose(`${a.c.n} (TL ${tl(a)}) attacks! Block?`,bl,'No block')};
 
 async function attack(p,a){const o=1-p;a.tap=true;sfx(180,.15,'sawtooth');log(`${a.c.n} attacks!`);
@@ -155,13 +158,15 @@ const useful=(p,c)=>{if(c.t=='S')return 1;if(S.ne===p)return 0;const op=c.e&&c.e
  if(op=='regen')return S.inc[p].some(x=>x.t=='S');
  return 1};
 async function ai(){
+ if(ap().act)for(const z of [...fld(1)])if(!S.over&&!z.used&&!z.fz&&ef(z).act&&ef(z).act.ops[0][0]=='putHand'&&pw(1)>=ef(z).act.cost)await activate(1,z);
  for(let n=0;n<9&&!S.over&&S.turn==1;n++){
-  const h=S.hand[1].map((c,i)=>({c,i})).filter(x=>x.c.c<=pw(1)&&(x.c.t=='E'||S.field[1].includes(null))&&useful(1,x.c)).sort((a,b)=>b.c.c-a.c.c);
-  if(!h.length)break;if(O.diff=='easy'){shuffle(h);if(Math.random()<.3)break}await play(1,h[0].i);render();await sleep(600)}
+  const h=S.hand[1].map((c,i)=>({c,i})).filter(x=>x.c.c<=pw(1)&&(x.c.t=='E'||S.field[1].includes(null))&&useful(1,x.c)).sort((a,b)=>ap().order=='low'?a.c.c-b.c.c:b.c.c-a.c.c);
+  if(!h.length)break;if(easy()){shuffle(h);if(Math.random()<.3)break}await play(1,h[0].i);render();await sleep(600)}
  if(S.over||S.turn!=1)return;S.ph='survive';render();await sleep(450);
  for(const z of [...S.field[1]]){if(S.over||S.turn!=1)return;
   if(!z||!S.field[1].includes(z)||z.tap||z.sick||z.noAtk)continue;
-  if(S.field[0].filter(isBlk).every(x=>tl(x)<=tl(z))){await attack(1,z);await sleep(700)}}
+  const bs=S.field[0].filter(isBlk),m=ap().att;
+  if(m=='all'||(m=='strict'?bs.every(x=>tl(x)<tl(z)):bs.every(x=>tl(x)<=tl(z)))){await attack(1,z);await sleep(700)}}
  if(!S.over&&S.turn==1)endTurn()}
 
 const group=a=>{const m=new Map();a.forEach((c,i)=>{const g=m.get(c.id);g?g.n++:m.set(c.id,{c,i,n:1})});return[...m.values()]};
@@ -175,12 +180,12 @@ function render(){
  const ok=c=>S.turn==0&&S.ph=='main'&&!S.over&&c.c<=pw(0)+9&&(c.t=='E'||S.field[0].includes(null));
  $('p1').innerHTML=side(1);
  $('p0').innerHTML=side(0)+`<div class="hand">${group(S.hand[0]).map(g=>`<div data-h=${g.i} class="stk ${stk(g.n)} ${ok(g.c)?'ok':''} ${S.fresh.includes(g.c.id)?'drawn':''}">${card(g.c,g.c.l)}${qty(g.n)}</div>`).join('')}</div>`;
- $('gauge').innerHTML='<i>AI</i>'+Array.from({length:19},(_,i)=>{const v=i-9;return `<span class="${v==S.g?'on':v<0?'a':v>0?'y':''}">${Math.abs(v)}</span>`}).join('')+'<i>You</i>';
+ $('gauge').innerHTML='<i>'+(S.opp?S.opp.short:'AI')+'</i>'+Array.from({length:19},(_,i)=>{const v=i-9;return `<span class="${v==S.g?'on':v<0?'a':v>0?'y':''}">${Math.abs(v)}</span>`}).join('')+'<i>You</i>';
  const dk=document.querySelector('[data-pile="d0"] .card');
  if(dk&&S.fresh.length&&O.spd){const f=dk.getBoundingClientRect();document.querySelectorAll('.hand .drawn').forEach((el,i)=>{const r=el.getBoundingClientRect();
   el.animate([{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(.7)`,opacity:.2},{transform:'none',opacity:1}],{duration:480*O.spd,delay:i*90*O.spd,easing:'ease-out',fill:'backwards'})})}
  S.fresh=[];
- $('phase').textContent=S.over||(S.turn?'AI turn':'Your turn');
+ $('phase').textContent=S.over||(S.turn?AN()+"'s turn":'Your turn');
  const T=[['draw','Draw'],['feed','Feed'],['main','Main'],['survive','Survive'],['end','End']];
  $('track').innerHTML=T.map(([k,n],i)=>`${i?`<i>${i==3?'⇄':'›'}</i>`:''}<span class="${k} ${k==S.ph?'on':''}">${n}</span>`).join('');
  document.body.dataset.ph=S.ph;
@@ -263,14 +268,42 @@ $('bDeck').onclick=()=>{fromMenu=0;builder()};
 
 async function loadCards(){if(CARDS.length)return;
  const d=await(await fetch('cards.json')).json();
- CARDS=d.cards.map((c,i)=>({...c,id:c.id||d.set+'-'+String(i+1).padStart(3,'0')}));BYID=Object.fromEntries(CARDS.map(c=>[c.id,c]))}
-async function init(){
+ CARDS=d.cards.map((c,i)=>({...c,id:c.id||d.set+'-'+String(i+1).padStart(3,'0')}));BYID=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+ try{OPPS=await(await fetch('opponents.json')).json()}catch{OPPS=[]}}
+async function init(opp){
  try{await loadCards();
   const sv=store.get()[active()],pd=sv&&valid(sv)?sv:starter();
-  S={deck:[expand(pd),expand(starter())],hand:[[],[]],field:[[null,null,null,null],[null,null,null,null]],inc:[[],[]],life:[6,6],g:0,turn:0,ph:'main',over:0,fresh:[],pend:[],nf:[0,0],ne:null};
+  S={deck:[expand(pd),expand(opp?opp.deck:starter())],hand:[[],[]],field:[[null,null,null,null],[null,null,null,null]],inc:[[],[]],life:[6,6],g:0,turn:0,ph:'main',over:0,fresh:[],pend:[],nf:[0,0],ne:null,opp:opp||null};
   S.hand.forEach((h,i)=>{for(let k=0;k<4;k++)h.push(S.deck[i].pop())});S.fresh=S.hand[0].map(c=>c.id);
-  $('log').textContent='';$('menu').hidden=true;startTurn(0)}
+  $('log').textContent='';if(opp)log(`Challenge: ${opp.title}`);$('menu').hidden=true;startTurn(0)}
  catch{S={};menu()}}
+
+// ---------- challenges, booster packs, end-of-game ----------
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const packs=()=>lsGet('nexus.packs',0),coll=()=>lsGet('nexus.coll',{}),wins=()=>lsGet('nexus.wins',{});
+// pack slots: [rarity, chance] lists. 3 Standard, 1 Restricted/Classified, 1 Restricted/Classified/Redacted
+const SLOTS=[[['STD',1]],[['STD',1]],[['STD',1]],[['RST',.85],['CIF',.15]],[['RST',.6],['CIF',.3],['RDT',.1]]];
+function rollPack(){const out=[];for(const sl of SLOTS){let c,t=0;
+ do{let r=Math.random(),k=sl[sl.length-1][0];for(const[x,w]of sl){if(r<w){k=x;break}r-=w}
+  const pool=CARDS.filter(y=>y.r==k);c=pool[Math.floor(Math.random()*pool.length)]}while(out.includes(c)&&++t<40);out.push(c)}return out}
+function openPack(){const n=packs();if(n<1||!CARDS.length)return;lsSet('nexus.packs',n-1);
+ const cs=rollPack(),co=coll(),nw=cs.map(c=>!co[c.id]);cs.forEach(c=>co[c.id]=(co[c.id]||0)+1);lsSet('nexus.coll',co);
+ PK={cs,nw,rev:cs.map(()=>0),last:-1};menu('open')}
+function chalHTML(){const w=wins();
+ return `<p>Each opponent is a Specimen with its own deck and its own way of fighting. Defeat one to earn a Containment Pack. You play with your saved deck (or the starter set if you have none).</p><div class="opps">${OPPS.map(o=>{const c=BYID[o.card];
+  return `<div class="opp">${card(c,c.l)}<h4>${o.title}</h4><div class="tag">${o.tag} · Threat: ${o.threat}</div><p>${o.blurb}</p><div class="won">${w[o.id]?`Defeated ×${w[o.id]}`:'Not yet defeated'}</div><button data-m="fight" data-id="${o.id}">Challenge</button></div>`}).join('')||'<p>No opponents found (opponents.json).</p>'}</div>`}
+function packsHTML(){const n=packs(),u=Object.keys(coll()).length;
+ return `<div class="orow"><span>Containment Packs ready to open</span><b>${n}</b></div><div class="orow"><span>Cards collected</span><b>${u} / ${CARDS.length} unique</b></div><div class="orow"><span>Open a pack: 5 cards with at least one Restricted or better</span><button data-m="openpack" ${n?'':'disabled'}>Open a pack</button></div><p>Win Specimen Challenges to earn more packs. Your collection is tracked, but the Deck Builder does not limit you to it yet.</p>`}
+function openHTML(){const all=PK.rev.every(Boolean),n=packs();
+ return `<div class="flipgrid">${PK.cs.map((c,i)=>PK.rev[i]?`<div class="flip glow ${c.r}"><div class="${PK.last==i?'pop':''}">${card(c,c.l)}</div>${PK.nw[i]?'<b class="nw">NEW</b>':''}</div>`:`<div class="flip" data-m="flip" data-i="${i}"><div class="card back"><div class="in">NEXUS</div></div></div>`).join('')}</div><div class="orow"><span>${all?'All cards revealed.':'Click a card to flip it.'}</span><span>${all?'':'<button data-m="revall">Reveal all</button>'}${all&&n?`<button data-m="openpack">Open another (${n} left)</button>`:''}</span></div>`}
+function showEnd(){const q=$('ask'),won=S.over.startsWith('You'),o=S.opp;q.hidden=false;
+ q.innerHTML=`<p><b>${S.over}</b></p>${won&&o?`<p>${o.title} defeated! You earned a Containment Pack.</p>`:''}`;
+ const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{q.hidden=true;f()};q.append(b)};
+ if(won&&o)add('Open Pack',()=>menu('packs'));
+ add(o?'Rematch':'Play Again',()=>init(o));
+ if(o)add('Challenges',()=>menu('chal'));
+ add('Main Menu',()=>menu())}
 
 // ---------- main menu, rules, options ----------
 const RULES=`<h3>Goal</h3><p>Reduce your opponent's Life from 6 to 0. You also lose if you have to draw from an empty deck, which Mill effects can cause.</p>
@@ -283,7 +316,7 @@ const RULES=`<h3>Goal</h3><p>Reduce your opponent's Life from 6 to 0. You also l
 <h3>Clearance Levels</h3><ul><li><span class="rr STD">${SH.STD}</span> white, STD (Standard): common</li><li><span class="rr RST">${SH.RST}</span> steel-blue, RST (Restricted): uncommon</li><li><span class="rr CIF">${SH.CIF}</span> amber, CIF (Classified): rare</li><li><span class="rr RDT">${SH.RDT}</span> crimson, RDT (Redacted): super rare</li></ul>
 <h3>Bioforms and Tags</h3><ul><li><b>Bioforms:</b> human, canine, galline, ursine, leporine, synthoid, amalgam.</li><li><b>Phenotypes:</b> infected, mutated, vector, cadaver, cyborg, robot, android, anomaly.</li><li><b>Stages:</b> child, teen, adult, unidentified.</li></ul>
 <h3>Effect Timing and Keywords</h3><ul><li><b>[On Play]</b> happens when the card is played. <b>[Feed Phase]</b> happens at the start of your Feed Phase. <b>[Main Phase]</b> Experiments resolve when played. Some Specimens have a Main Phase ability: click them during your Main Phase when they glow.</li><li><b>[Survive Phase]</b> effects trigger in battle. <b>[Your Turn]</b> and <b>[Opponent's Turn]</b> are ongoing effects that only apply on that turn. <b>[On Incineration]</b> happens when the Specimen is sent from the field to the incinerator.</li><li><b>[Blocker]</b> can block attacks. <b>[Rush]</b> can attack the turn it is played. <b>[Piercing]</b> deals 1 damage to the opponent when it destroys a lower-TL Specimen in battle.</li><li><b>TL numbers:</b> a TL of 1 counts as 1000 in effect text, so "3000 TL or less" means TL 3 or less. Fractions always round down: +1500 TL is +1 TL, and an effect that would only be +500 TL (+0) does nothing.</li></ul>
-<h3>Controls</h3><ul><li>Hover any card to preview it. Click a card in your hand to play it.</li><li>Press Survive, then click one of your Specimens to attack.</li><li>Click the deck or incinerator piles to view them.</li></ul>`;
+<h3>Challenges and Booster Packs</h3><p>In Specimen Challenges you duel a named Specimen who plays its own deck in its own style. Every victory earns a Containment Pack (5 cards: 3 Standard, 1 Restricted or Classified, and 1 Restricted, Classified or Redacted). Open packs from the Booster Packs page.</p><h3>Controls</h3><ul><li>Hover any card to preview it. Click a card in your hand to play it.</li><li>Press Survive, then click one of your Specimens to attack.</li><li>Click the deck or incinerator piles to view them.</li></ul>`;
 const tog=(k,l)=>`<div class="orow"><span>${l}</span><button class="${O[k]?'on':''}" data-o="${k}">${O[k]?'On':'Off'}</button></div>`;
 const seg=(k,l,a)=>`<div class="orow"><span>${l}</span><span class="seg">${a.map(([v,n])=>`<button class="${O[k]==v?'on':''}" data-o="${k}" data-v="${v}">${n}</button>`).join('')}</span></div>`;
 const optsHTML=()=>[
@@ -294,16 +327,26 @@ const optsHTML=()=>[
  tog('zoom','Card preview on hover'),tog('manual','Manual targeting for effects'),tog('confirm','Confirm before ending a turn with playable cards'),tog('log','Show event log'),
  `<div class="orow"><span>Fullscreen</span><button data-m="full">Toggle fullscreen</button></div>`,
  `<div class="orow"><span>Saved decks</span><button data-m="wipe">Delete all saved decks</button></div>`,
+ `<div class="orow"><span>Challenge progress and booster packs</span><button data-m="wipe2">Reset progress</button></div>`,
  `<div class="orow"><span>Defaults</span><button data-m="reset">Reset options</button></div>`].join('');
 function menu(v='main'){const m=$('menu');m.hidden=false;
- const page=(t,sub,body)=>`<div class="vp mp"><div class="vh"><div><h2>${t}</h2><small>${sub}</small></div><span class="x" data-m="back">← Menu</span></div><div class="mtext">${body}</div></div>`;
+ const page=(t,sub,body,bk='back',bl='← Menu')=>`<div class="vp mp"><div class="vh"><div><h2>${t}</h2><small>${sub}</small></div><span class="x" data-m="${bk}">${bl}</span></div><div class="mtext">${body}</div></div>`;
  if(v=='rules')m.innerHTML=page('Rules','How to play Project Nexus',RULES);
  else if(v=='opts')m.innerHTML=page('Options','Saved automatically in this browser',optsHTML());
+ else if(v=='chal')m.innerHTML=page('Specimen Challenges','Defeat a Specimen to earn a Containment Pack',chalHTML());
+ else if(v=='packs')m.innerHTML=page('Booster Packs','Containment Pack · 5 cards',packsHTML());
+ else if(v=='open')m.innerHTML=page('Pack Opened','Click a card to flip it',openHTML(),'packs','← Packs');
  else{const live=S&&S.hand&&!S.over;
-  m.innerHTML=`<div class="mw"><div class="logo">Project <b>Nexus</b></div><p class="sub">// CONTAINMENT FACILITY</p><div class="haz"></div><div class="mb">${live?'<button data-m="resume">Continue Game</button>':''}<button data-m="play">Play vs AI</button><button disabled>Local 2-Player <small>(coming soon)</small></button><button data-m="deck">Deck Builder</button><button data-m="rules">Rules</button><button data-m="opts">Options</button></div><small id="mnote"></small><p class="ver">Work in progress · v0.2</p></div>`;
+  m.innerHTML=`<div class="mw"><div class="logo">Project <b>Nexus</b></div><p class="sub">// CONTAINMENT FACILITY</p><div class="haz"></div><div class="mb">${live?'<button data-m="resume">Continue Game</button>':''}<button data-m="play">Play vs AI</button><button data-m="chal">Specimen Challenges</button><button data-m="packs">Booster Packs${packs()?` <small>(${packs()})</small>`:''}</button><button disabled>Local 2-Player <small>(coming soon)</small></button><button data-m="deck">Deck Builder</button><button data-m="rules">Rules</button><button data-m="opts">Options</button></div><small id="mnote"></small><p class="ver">Work in progress · v0.2</p></div>`;
   $('mnote').textContent=CARDS.length?'':'Could not load cards.json. Open the game through GitHub Pages or a local server, not by double-clicking.'}}
-$('menu').onclick=e=>{const t=e.target.closest('button,.x');if(!t||t.disabled)return;const m=t.dataset.m,o=t.dataset.o;
+$('menu').onclick=e=>{const t=e.target.closest('button,.x,.flip');if(!t||t.disabled)return;const m=t.dataset.m,o=t.dataset.o;
  if(m=='play'){init()}
+ else if(m=='chal')menu('chal');else if(m=='packs')menu('packs');
+ else if(m=='fight'){init(OPPS.find(x=>x.id==t.dataset.id))}
+ else if(m=='openpack')openPack();
+ else if(m=='flip'){PK.rev[+t.dataset.i]=1;PK.last=+t.dataset.i;sfx(520,.08,'triangle');menu('open')}
+ else if(m=='revall'){PK.rev=PK.rev.map(()=>1);PK.last=-1;menu('open')}
+ else if(m=='wipe2'){if(t.dataset.arm){['nexus.packs','nexus.coll','nexus.wins'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});delete t.dataset.arm;t.textContent='Reset'}else{t.dataset.arm=1;t.textContent='Click again to confirm'}}
  else if(m=='resume')$('menu').hidden=true;
  else if(m=='deck'){if(!CARDS.length)return;$('menu').hidden=true;fromMenu=1;builder()}
  else if(m=='rules')menu('rules');else if(m=='opts')menu('opts');else if(m=='back')menu();

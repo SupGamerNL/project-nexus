@@ -194,3 +194,20 @@ h1::after{font-size:16px;letter-spacing:4px}
 .tx{font-family:var(--fp)}
 input,select{font-family:var(--fp)}
 #ask p{font-family:var(--fp)}
+
+/* ---- challenges and booster packs ---- */
+.opps{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;padding:10px 0}
+.opp{width:min(28vw,250px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border:2px solid #3b4f48;background:#141c19;border-radius:6px;text-align:center}
+.opp .card{--w:min(13vw,165px)}
+.opp h4{margin:4px 0 0;font:28px var(--fh);letter-spacing:2px;color:#e0a43a}
+.opp .tag{font:12px var(--fa);color:#6f8f84}
+.opp p{margin:0;font-size:13px}
+.opp .won{font:13px var(--fa);color:#8fd0aa}
+.flipgrid{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:24px 0}
+.flip{position:relative}.flip .card{--w:min(13vw,165px)}
+.flip[data-m]{cursor:pointer}.flip[data-m]:hover .card{box-shadow:0 0 12px 2px #e0a43a}
+.flip .pop{animation:flipin .45s ease-out}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.9)}to{transform:none}}
+.nw{position:absolute;top:-10px;right:-6px;z-index:3;background:#e0a43a;color:#0d1311;font:bold 12px var(--fa);padding:3px 8px;border-radius:10px}
+.glow.STD .card{box-shadow:0 0 8px 1px #eef3f155}.glow.RST .card{box-shadow:0 0 14px 3px #6f9bc4}
+.glow.CIF .card{box-shadow:0 0 18px 4px #e0a43a}.glow.RDT .card{box-shadow:0 0 22px 6px #c4283c}
